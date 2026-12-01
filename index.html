@@ -460,14 +460,14 @@ nav button{flex:1 1 90px;padding:10px 6px;font-weight:700}
 </div>
 </div>
 <div class="sy" id="sy"></div>
-<div class="tabs"><button data-f="proj">Progetti <span id="cP">0</span></button><button data-f="gauge">Campioni <span id="cG">0</span></button><button data-f="sch">Schede <span id="cS">0</span></button><button data-f="ago">Aghi <span id="cA">0</span></button></div>
+<div class="tabs"><button data-f="proj">Progetti <span id="cP">0</span></button><button data-f="gauge">Campioni <span id="cG">0</span></button><button data-f="sch">Schede <span id="cS">0</span></button><button data-f="ago">Aghi <span id="cA">0</span></button><button data-f="dfr">Doppia frontura <span id="cD">0</span></button></div>
 <div class="tr" style="margin:10px 0">
 <input id="hmQ" placeholder="Cerca per nome o note..." style="flex:1 1 220px">
 <select id="hmSort"><option value="up">Ultima modifica</option><option value="name">Nome A–Z</option><option value="old">Più vecchi</option></select>
 </div>
 <div id="hmGrid" class="cards"></div>
 <div id="hmEmpty" class="empty"></div>
-<div class="tr" style="margin:16px 0 8px"><button id="hmNewP" class="big2">Crea progetto</button><button id="hmNewG" class="big2 alt">Nuovo campione</button><button id="hmNewS" class="big2 alt">Nuova scheda</button><button id="hmNewA" class="big2 alt">Nuova selezione aghi</button></div>
+<div class="tr" style="margin:16px 0 8px"><button id="hmNewP" class="big2">Crea progetto</button><button id="hmNewG" class="big2 alt">Nuovo campione</button><button id="hmNewS" class="big2 alt">Nuova scheda</button><button id="hmNewA" class="big2 alt">Nuova selezione aghi</button><button id="hmNewD" class="big2 alt">Nuova doppia frontura</button></div>
 </div>
 
 <div class="vw" id="vSet">
@@ -708,6 +708,53 @@ nav button{flex:1 1 90px;padding:10px 6px;font-weight:700}
  <div id="agBar" hidden><button id="agBm" aria-label="Disfa una riga">−</button><div id="agCnt"></div><button id="agBp" aria-label="Segna una riga fatta">+</button></div>
 </div>
 
+<!-- ============ doppia frontura (ribber / seconda frontura) ============ -->
+<div class="vw" id="vDfr">
+ <div class="hb"><div class="hbt"><button id="dfBack">← Archivio</button></div>
+  <div class="tr"><button id="dfDup">Duplica</button><button id="dfDel">Elimina</button></div></div>
+ <input id="dfName" class="t" placeholder="Nome del lavoro in doppia frontura">
+ <input id="dfNote" class="n" placeholder="Note: filato, prove fatte, a cosa serve">
+ <div class="navw"><nav><button data-dfm="set">Imposta</button><button data-dfm="work">Lavora</button></nav></div>
+ <div class="tb df-s">
+  <label class="ag-l">Macchina<select id="dfMk"></select></label>
+  <label class="ag-l">Punto<select id="dfSt"></select></label>
+  <span id="dfPar" class="df-par"></span>
+  <label class="ag-l">Aghi a sinistra (S)<input id="dfL" type="number" min="1" max="100"></label>
+  <label class="ag-l">Aghi a destra (D)<input id="dfR" type="number" min="1" max="100"></label>
+  <label class="ag-l">Righe (passate)<input id="dfRows" type="number" min="1" max="1400"></label>
+  <label class="ag-l">Il carrello parte da<select id="dfStart"><option value="R">destra (va a sinistra)</option><option value="L">sinistra (va a destra)</option></select></label>
+  <label class="ag-l">Campione<select id="dfG"></select></label>
+  <label class="ag-l">Filo 1<select id="dfC1"></select></label>
+  <label class="ag-l">Filo 2<select id="dfC2"></select></label>
+ </div>
+ <div class="tb df-s">
+  <label class="ag-l">Tensione principale<input id="dfTm" placeholder="es. 6" style="width:90px"></label>
+  <label class="ag-l">Tensione ribber<input id="dfTr" placeholder="es. 5" style="width:90px"></label>
+  <label class="ag-l">Pesi<input id="dfWt" placeholder="es. 4" style="width:70px"></label>
+  <label class="ag-l" style="flex:1;min-width:150px">Filato<input id="dfYt" placeholder="es. lana 2/30 doppio"></label>
+  <div class="tr"><button id="dfEdge">Bordi uguali</button></div>
+ </div>
+ <div class="ht df-s" id="dfHt"></div>
+ <div id="dfWp"></div>
+ <div class="df-s">
+  <h3>Aghi in lavoro sui due letti</h3>
+  <div class="ag-wrap" id="dfNw"><canvas id="dfNd"></canvas></div>
+  <div class="ms" id="dfMsN"></div>
+  <h3>Prima di cominciare</h3>
+  <div id="dfPre"></div>
+  <h3>Il ciclo, passata per passata</h3>
+  <div id="dfCy"></div>
+ </div>
+ <h3>Come esce sul tessuto</h3>
+ <div class="ag-wrap" id="dfPw"><canvas id="dfPv"></canvas></div>
+ <div class="ms" id="dfMs"></div>
+ <div class="df-s">
+  <h3>Tecniche utili con la seconda frontura</h3>
+  <div id="dfTec"></div>
+ </div>
+ <div id="dfBar" hidden><button id="dfBm" aria-label="Disfa una riga">−</button><div id="dfCnt"></div><button id="dfBp" aria-label="Segna una riga fatta">+</button></div>
+</div>
+
 <div id="kprt"></div>
 
 
@@ -735,7 +782,7 @@ const TECD={jac:'Due colori per riga: dove la macchina seleziona l’ago passa i
  van:'Due fili insieme: su quelli selezionati il contrasto viene in superficie.'};
 const TLIM={jac:5,van:5,tuck:2,slip:4};       /* limiti di guardia consigliati */
 const MCH=['Silver Reed SK280','Silver Reed SK155','Toyota KS787','Brother KH840'];
-const RIB={'Silver Reed SK280':'seconda frontura SK280','Silver Reed SK155':'',
+const RIB={'Silver Reed SK280':'ribber SRP60N','Silver Reed SK155':'',
  'Toyota KS787':'ribber KR460','Brother KH840':'ribber KR830'};
 const YN=['#fdfdfd','#c0392b','#1d77b8','#3d9a2b','#d8801f','#7a49b0','#17977f','#f0c419','#2b2f3a','#b8b3a8'];
 const YL=['ecru','rosso','blu','verde','arancio','viola','petrolio','giallo','antracite','grigio'];
@@ -1931,6 +1978,369 @@ window.__AGO={fix,create,thumb,open,show(){if(St)render()},
  sub(c){return(c.md==='btn'?'12 pulsanti':'Libero')+' · S'+c.L+'–D'+c.R+' · '+c.rows+' righe'}};
 })();
 </script>
+<style>
+#vDfr .df-par{display:contents}
+#vDfr.aw .df-s{display:none}
+#vDfr.aw{padding-bottom:110px}
+.df-tag{display:inline-block;min-width:1.7em;text-align:center;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:0 3px 0 0}
+.df-tag.dk{background:var(--ink);color:var(--card)}.df-tag.dt{background:var(--acc);color:var(--card)}
+.df-cy{width:100%;border-collapse:collapse;font-size:13px}
+.df-cy td,.df-cy th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.df-cy th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.df-tec details{border:1px solid var(--line);border-radius:9px;background:var(--card);margin:5px 0;padding:6px 10px}
+.df-tec summary{cursor:pointer;font-weight:700}
+.df-tec p{margin:6px 0 2px;font-size:13px}
+#dfBar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+#dfBar button{font-size:30px;width:86px;height:58px;border-width:2px;border-color:var(--ink)}
+#dfCnt{font:700 20px var(--serif);min-width:140px;text-align:center;font-variant-numeric:tabular-nums}
+#dfNd{display:block;margin:auto}#dfPv{display:block;margin:auto}
+</style>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),MQ=()=>window.__MQ;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(a,n)=>((a%n)+n)%n;
+const f1=n=>n.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
+const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),now=()=>Date.now();
+const YN=['#fdfdfd','#c0392b','#1d77b8','#3d9a2b','#d8801f','#7a49b0','#17977f','#f0c419','#2b2f3a','#b8b3a8'];
+const YL=['ecru','rosso','blu','verde','arancio','viola','petrolio','giallo','antracite','grigio'];
+const lab=u=>u<0?'S'+(-u):'D'+(u+1);
+
+/* ---- macchine con seconda frontura ---- */
+const MACH=[
+ {k:'KS787',n:'Toyota KS787 + ribber KR460',rib:'KR460',
+  ctl:['Ribber KR460: leva Half Pitch (P / H), maniglia e indicatore di racking (centro = 5 al montaggio), quadrante della tensione del ribber, bottoni «Empty» (sinistra, destra, centro) e bottone Tuck al centro.',
+       'Carrello principale KS787: bottoni Empty, tuck e slip come a letto singolo; la tensione si regola a parte da quella del ribber.']},
+ {k:'SK280',n:'Silver Reed SK280 + ribber SRP60N',rib:'SRP60N',
+  ctl:['Ribber SRP60N (per SK280 e SK840): leva del passo, maniglia di racking e tensione propria.',
+       'Dal libretto del ribber: costa a tutti gli aghi, 1x1, 2x2, costa inglese e mezza costa inglese, herringbone swing, drive lace, pin tuck, tuck rib, slip rib.']},
+ {k:'KH840',n:'Brother KH840 + ribber KR830',rib:'KR830',
+  ctl:['Ribber KR830: leva del passo (P / H), maniglia di racking con indicatore da 0 a 10 (centro 5), tensione propria.',
+       'Carrello del ribber: leve per far lavorare o no gli aghi in ciascuna direzione, leva tuck, leve di tenuta.']}];
+const mach=c=>MACH.find(m=>m.k===c.mk)||MACH[0];
+
+/* ---- azioni: K knit, T tuck, S slip, 0 non lavora, Ks knit sugli aghi selezionati ---- */
+const ACT={K:['knit','lavora a maglia'],T:['tuck','trattiene il cappio'],S:['slip','salta: i cappi restano sugli aghi'],
+ '0':['fermo','non lavora in questa passata'],Ks:['scheda','knit sugli aghi selezionati dalla scheda, gli altri slip']};
+const acts=a=>ACT[a]||ACT.K;
+
+/* ---- catalogo ----
+   arr: alt = a aghi sul principale poi b sul ribber, ripetuti; all = tutti gli aghi su entrambi i letti
+        (ribber a mezzo passo); tube = tubo (stessi aghi sui due letti).
+   cyc: le passate del ciclo, [principale, ribber, filo]; il carrello cambia direzione a ogni passata. */
+const ST={
+ rib11:{g:'Coste',n:'Costa 1x1',arr:'alt',a:1,b:1,hf:1,
+  d:'Un ago sì e uno no su ciascun letto: dritto e rovescio alternati. È la costa di polsini, colli e orli. Il ribber lavora ogni passata.',
+  cyc:()=>[['K','K',1]],src:'Manuali KR460 e SRP60N; wiki CCI'},
+ ribab:{g:'Coste',n:'Costa a×b (2x2, 3x2, 2x1…)',arr:'alt',par:['a','b'],hf:1,
+  d:'Gruppi di a aghi sul principale e b sul ribber. Avvia in 1x1 e poi riordina gli aghi: il ribber non si sposta oltre 1–1,5 passi.',
+  cyc:()=>[['K','K',1]],src:'Needles of Steel; wiki CCI'},
+ fnr:{g:'Coste',n:'Costa a tutti gli aghi (maglia unita)',arr:'all',hf:1,
+  d:'Tutti gli aghi su entrambi i letti, ribber a mezzo passo. Le maglie si alternano dritto e rovescio con densità doppia: serve un filato più sottile. Nei testi industriali la «maglia unita» è questa: tutti gli aghi lavorano su entrambe le fronture in ogni passata.',
+  cyc:()=>[['K','K',1]],src:'Needles of Steel; Stoll (maglia unita, RR)'},
+ fishF:{g:'Costa inglese',n:'Costa inglese (full fisherman)',arr:'alt',a:1,b:1,hf:1,
+  d:'Un letto lavora e l’altro trattiene il cappio, poi si scambiano: tuck su entrambi i lati, tessuto morbido, spesso e reversibile.',
+  cyc:()=>[['K','T',1],['T','K',1]],src:'Stoll (maglia inglese); Alessandrina; Ravelry'},
+ fishH:{g:'Costa inglese',n:'Mezza costa inglese (half fisherman)',arr:'alt',a:1,b:1,hf:1,par:['tb'],
+  d:'Un letto lavora sempre; l’altro trattiene il cappio una passata su due. Da un lato maglia liscia, dall’altro tuck.',
+  cyc:c=>c.tb==='main'?[['T','K',1],['K','K',1]]:[['K','T',1],['K','K',1]],src:'Stoll (1/2 maglia inglese); Picturehealer'},
+ fish2:{g:'Costa inglese',n:'Costa inglese a due colori (doppia maglia inglese)',arr:'alt',a:1,b:1,hf:1,
+  d:'Due passate con il filo 1 e due con il filo 2: ogni colore lavora a tuck su un letto e a maglia sull’altro. Serve il cambio filo.',
+  cyc:()=>[['K','T',1],['K','T',1],['T','K',2],['T','K',2]],src:'Stoll (doppia maglia inglese)'},
+ tube:{g:'Tubo',n:'Tubolare (lavoro circolare)',arr:'tube',hf:.5,
+  d:'Una passata lavora solo il ribber e la successiva solo il principale: si ottiene un tubo senza cuciture, con le maglie aperte ai due capi. Il tubo, steso piatto, è largo quanto un letto.',
+  cyc:()=>[['0','K',1],['K','0',1]],src:'Stoll (tubolare); Picturehealer; Mathgrrl'},
+ mmil:{g:'Milano',n:'Mezzo Milano (mezzo tubolare)',arr:'all',hf:1,par:['bk'],
+  d:'Una passata a tutti gli aghi su entrambi i letti, poi una sola sul letto di dietro. Ripetizione di 2 righe: punti piccoli alternati a punti lunghi.',
+  cyc:c=>c.bk==='main'?[['K','K',1],['K','0',1]]:[['K','K',1],['0','K',1]],src:'Stoll (mezzo tubulare); Alessandrina'},
+ mil:{g:'Milano',n:'Milano (costa Milano)',arr:'all',hf:1,
+  d:'Una passata a tutti gli aghi, poi una sul solo letto principale e una sul solo ribber; l’ordine si scambia a ogni ripetizione per non storcere il tessuto. Ripetizione di 3 righe; il ciclo completo è di 6 passate.',
+  cyc:()=>[['0','K',1],['K','0',1],['K','K',1],['K','0',1],['0','K',1],['K','K',1]],src:'Stoll (costa Milano); Alessandrina'},
+ rack:{g:'Racking',n:'Costa spostata (racked / swinging rib)',arr:'alt',a:1,b:1,hf:1,par:['rk','rs','ra'],
+  d:'Costa 1x1 in cui, a intervalli, si sposta il ribber con la maniglia di racking: le coste diventano oblique, a zigzag o a spina di pesce.',
+  cyc:()=>[['K','K',1]],src:'Manuale KR460 (swinging rib); Alessandrina; Needles of Steel'},
+ pin:{g:'Pieghe',n:'Pin-tuck (pieghine / ripples)',arr:'all',hf:1,par:['pn','ps'],
+  d:'Si lavora per diverse righe su un solo letto mentre l’altro fa slip, poi si sigilla con righe su entrambi i letti. Il tessuto si arriccia in pieghine orizzontali.',
+  cyc:c=>{const o=[];for(let i=0;i<c.pn;i++)o.push(['K','S',1]);for(let i=0;i<c.ps;i++)o.push(['K','K',1]);return o},src:'Alessandrina (pintucks)'},
+ dbj:{g:'Jacquard',n:'Doppio jacquard (2 colori, fondo a un colore)',arr:'all',hf:1,
+  d:'Due passate per ogni riga del disegno, una per colore. Il principale lavora gli aghi selezionati dalla scheda, il ribber lavora una passata e fa slip nell’altra: il rovescio è tutto del filo 1. È il «double knit» della KR460 (Fair Isle double knit).',
+  cyc:()=>[['Ks','K',1],['Ks','S',2]],src:'Alessandrina (double jacquard); manuale KR460',sel:1},
+ honey:{g:'Altri punti',n:'Nido d’ape (honeycomb)',ref:1,d:'Voce del manuale KR460 (pag. 20, «Punch card rib»). Le leve dipendono dalla scheda: segui il manuale. In questa app non c’è una sequenza guidata.',src:'Manuale KR460'},
+ drive:{g:'Altri punti',n:'Pizzo trascinato (drive lace)',ref:1,d:'Il secondo letto raccoglie il filo e lo fa scendere dagli aghi, creando punti larghi che sembrano fori di pizzo. Compare fra i punti del ribber SRP60N. Segui il manuale del ribber.',src:'Needles of Steel; allbrands'},
+ shadow:{g:'Altri punti',n:'Pizzo ombra (shadow lace)',ref:1,d:'Si lavora con entrambi i letti e si trasferiscono i punti «pizzo» da un letto all’altro. Il tessuto è compatto, quasi una costa. Servono gli attrezzi di trasferimento.',src:'Needles of Steel'},
+ pile:{g:'Altri punti',n:'Maglia a pelo',ref:1,d:'Un filato sottile viene lavorato e poi lasciato cadere dall’altro letto: forma un pelo su un lato. Sulle Silver Reed serve un carrello speciale.',src:'Needles of Steel'}};
+const SORT=['rib11','ribab','fnr','fishF','fishH','fish2','tube','mmil','mil','rack','pin','dbj','honey','drive','shadow','pile'];
+
+const TECH=[
+ ['Avvio di una costa','Il filo si stende sugli aghi vuoti, si appende il pettine con i pesi e si lavorano 3 righe circolari: solo il principale, solo il ribber, di nuovo solo il principale. Alla prima riga due aghi vicini dello stesso letto non possono lavorare di seguito. Coste più larghe di 2x2: avvia in 1x1 e trasferisci le maglie dopo.'],
+ ['Orlo o avvio tubolare','Se i cappi di un punto con tenuta o tuck danno problemi, conviene fare prima un avvio tubolare. Per una costa a tutti gli aghi si può usare l’avvio picot: prima riga a zigzag con la tensione più stretta, poi la tensione della costa.'],
+ ['Tubo circolare','Si avvia con filo di scarto: forma una tasca chiusa nelle prime righe e serve ai pesi. Il tubo vuole pesi in più e le tensioni di principale e ribber possono dover essere diverse per un tessuto regolare. Le maglie restano aperte ai due capi e si riprendono con un ferro circolare.'],
+ ['Pesi','Il manuale KR460 indica circa 1 peso fino a 30 maglie, 2 fino a 60, 3 fino a 90 e così via, riferito a filato medio in costa. Pesi uguali ai due lati evitano che le maglie di bordo salgano.'],
+ ['Tensioni','Il ribber ha il suo quadrante di tensione, come il carrello principale. Nei punti a tuck il letto che trattiene lavora a un valore più largo: per la «tuck pattern rib» il manuale KR460 mette il principale un valore sopra il ribber. Dopo ogni passaggio fra letti la tensione va ritarata.'],
+ ['Costa a tutti gli aghi','Poco spazio fra i letti: usa un filato più sottile. Con filo grosso le maglie del letto superiore possono risalire dopo poche righe.'],
+ ['Chiusura','Trasferisci le maglie del ribber sul letto principale con l’ago a doppia cruna, tira fuori gli aghi vuoti e chiudi come a letto singolo. In alternativa lavora una riga di filo di scarto e chiudi a mano fuori macchina.'],
+ ['Collo e bordi con il ribber','Il collo si può lavorare a costa attaccandolo dopo la forma, oppure terminare con filo di contrasto e rimandare la costa a dopo, in modo da non avere una cucitura per ogni pezzo.'],
+ ['Racking','Il racking sposta il ribber di uno o mezzo passo per lato. Per una costa 1x1 il passo di spostamento utile è intero; con aghi a tutti i punti serve il mezzo passo. Controlla il limite del tuo ribber prima di tracciare il disegno.']];
+
+/* ---- modello ---- */
+function create(n){const c={id:uid(),n:n||'',note:'',mk:'KS787',st:'rib11',a:2,b:2,tb:'rib',bk:'rib',rk:2,rs:1,ra:2,pn:6,ps:2,
+ L:24,R:25,rows:40,start:'R',gid:'',c1:2,c2:1,tm:'',tr:'',wt:'',yt:'',cr:now(),up:now()};return fix(c)}
+function fix(c){
+ if(!c||!c.id)return null;
+ if(!MACH.some(m=>m.k===c.mk))c.mk='KS787';
+ if(!ST[c.st])c.st='rib11';
+ c.a=clamp(c.a|0||2,1,6);c.b=clamp(c.b|0||2,1,6);
+ c.tb=c.tb==='main'?'main':'rib';c.bk=c.bk==='main'?'main':'rib';
+ c.rk=clamp(c.rk|0||2,1,40);c.rs=clamp(c.rs|0||1,1,4);c.ra=clamp(c.ra|0||2,1,6);
+ c.pn=clamp(c.pn|0||6,1,20);c.ps=clamp(c.ps|0||2,1,6);
+ c.L=clamp(c.L|0||24,1,100);c.R=clamp(c.R|0||25,1,100);c.rows=clamp(c.rows|0||40,1,1400);
+ c.start=c.start==='L'?'L':'R';c.c1=clamp(c.c1|0,0,9);c.c2=clamp(c.c2|0,0,9);
+ ['tm','tr','wt','yt','n','note','gid'].forEach(k=>c[k]=String(c[k]==null?'':c[k]));
+ c.cr=c.cr||now();c.up=c.up||now();return c}
+
+/* ---- geometria dei due letti ---- */
+function par(c){const s=ST[c.st];return s.par||[]}
+function ab(c){const s=ST[c.st];return s.par&&s.par.includes('a')?[c.a,c.b]:[s.a||1,s.b||1]}
+function geom(c){
+ const s=ST[c.st],T=c.L+c.R,[a,b]=ab(c),p=a+b,bed=[],need=[];
+ let main=0,rib=0,W,circ=0;
+ if(s.arr==='alt'){
+  for(let w=0;w<T;w++){const m=(w%p)<a;bed.push(m?0:1);need.push(w-c.L);if(m)main++;else rib++}
+  W=T;
+ }else if(s.arr==='all'){
+  for(let w=0;w<2*T;w++){bed.push(w%2);need.push(Math.floor(w/2)-c.L)}
+  main=T;rib=T;W=2*T;
+ }else{
+  for(let w=0;w<T;w++){bed.push(0);need.push(w-c.L)}
+  main=T;rib=T;W=T;circ=2*T;
+ }
+ return{T,a,b,p,bed,need,main,rib,W,circ,pitch:s.arr==='alt'?'P':'H',
+  hf:s.hf,edge:s.arr==='alt'?((T-a)%p===0):true}}
+const cyc=c=>ST[c.st].ref?[]:ST[c.st].cyc(c);
+const passOf=(c,i)=>{const y=cyc(c);return y.length?y[i%y.length]:['K','K',1]};
+const dirOf=(c,i)=>((c.start==='R')===(i%2===0))?'←':'→';
+const dirTxt=d=>d==='←'?'da destra a sinistra':'da sinistra a destra';
+function rackAt(c,i){
+ if(c.st!=='rack'||i<=0||i%c.rk)return null;
+ const A=c.ra,pos=m=>{const t=mod(m,4*A);return t<=A?t:t<=3*A?2*A-t:t-4*A};
+ const m=i/c.rk,from=pos(m-1),to=pos(m),dl=to-from;
+ return{dl,pos:to,dir:dl>0?'destra':'sinistra',n:Math.abs(dl)*c.rs}}
+const rackPos=(c,i)=>{if(c.st!=='rack')return 0;const A=c.ra,t=mod(Math.floor(i/c.rk),4*A);return t<=A?t:t<=3*A?2*A-t:t-4*A};
+
+/* ---- stato ---- */
+let St=null,work=0;
+const GOF=()=>{const m=MQ();return m.gaugeOf?m.gaugeOf(St.gid||m.gaugeId()):m.gauge()};
+const dkey=()=>'dfr|'+St.id;
+const DONE=()=>clamp(MQ().L.counters[dkey()]|0,0,St.rows);
+const setDONE=n=>{MQ().L.counters[dkey()]=clamp(n|0,0,St.rows);MQ().save()};
+const touch=()=>{St.up=now();MQ().save();MQ().later()};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function ctx(c,w,h){const d=clamp(Math.min(devicePixelRatio||1,2,Math.sqrt(11e6/Math.max(1,w*h)),4096/Math.max(w,h,1)),.3,2);
+ c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x}
+function pref(){const L=MQ().L;L.dfpref=L.dfpref||{};return L.dfpref}
+const pk=()=>St.mk+'|'+St.st;
+function loadPref(){const p=pref()[pk()]||{};St.tm=p.tm||'';St.tr=p.tr||'';St.wt=p.wt||'';St.yt=p.yt||''}
+function savePref(){pref()[pk()]={tm:St.tm,tr:St.tr,wt:St.wt,yt:St.yt}}
+
+/* ---- testi ---- */
+const nStitches=g=>g.main+g.rib;
+function weightsHint(g,c){const n=nStitches(g),w=Math.max(1,Math.ceil(n/30));return w+(ST[c.st].arr==='tube'?' (+ pesi extra per il tubo)':'')}
+function pre(c,g){
+ const s=ST[c.st],m=mach(c),o=[];
+ o.push('Passo del ribber: <b>'+(g.pitch==='P'?'P · aghi dei due letti uno di fronte all’altro (passo intero)':'H · ribber sfalsato di mezzo passo, aghi fra quelli del principale')+'</b>.');
+ o.push('Aghi: <b>'+g.main+'</b> sul letto principale e <b>'+g.rib+'</b> sul ribber'+(s.arr==='tube'?' · circonferenza del tubo '+g.circ+' maglie':'')+'.');
+ if(s.arr==='alt'&&(g.a>1||g.b>1))o.push('Avvia in <b>1x1</b> e poi riordina gli aghi con il trasferimento: la costa '+g.a+'x'+g.b+' non si può avviare direttamente.');
+ if(s.arr==='all')o.push('Porta in lavoro un ago sì e uno no su ciascun letto per l’avvio, poi gli altri prima della passata successiva.');
+ o.push('Avvio: filo steso sugli aghi vuoti, pettine e pesi (circa <b>'+weightsHint(g,c)+'</b>), poi 3 righe circolari: solo principale, solo ribber, solo principale.');
+ if(c.st==='fnr'||c.st==='mmil'||c.st==='mil'||c.st==='pin'||c.st==='dbj')o.push('Tutti gli aghi su due letti: filato più sottile del normale e pesi bene distribuiti.');
+ if(c.st==='dbj')o.push('La selezione degli aghi viene dalla scheda: per costruirla usa la cartella Schede, con «doppia frontura» attivo.');
+ if(c.st==='rack')o.push('Racking: <b>'+c.rs+'</b> scatto/i ogni <b>'+c.rk+'</b> righe, fino a <b>±'+c.ra*c.rs+'</b> scatti dal centro. Rispetta il limite del tuo ribber (circa 1–1,5 passi per lato).');
+ if(!g.edge)o.push('<b>Bordi diversi:</b> con '+g.T+' aghi la costa non finisce uguale ai due lati. «Bordi uguali» aggiusta gli aghi a destra.');
+ m.ctl.forEach(t=>o.push(esc(t)));
+ return o.map(t=>'<div class="ln nt">'+t+'</div>').join('')}
+function actTags(a){return '<span class="df-tag '+(a==='K'||a==='Ks'?'dk':a==='T'?'dt':'')+'">'+a+'</span>'+esc(acts(a)[0])}
+function cycleTable(c){
+ const y=cyc(c);if(!y.length)return'<p class="mu">Questo punto è una voce di riferimento: non ha un ciclo guidato.</p>';
+ let h='<table class="df-cy"><tr><th>Passata</th><th>Carrello</th><th>Principale</th><th>Ribber</th><th>Filo</th></tr>';
+ y.forEach((q,i)=>{h+='<tr><td>'+(i+1)+'</td><td>'+dirOf(c,i)+'</td><td>'+actTags(q[0])+'</td><td>'+actTags(q[1])+'</td><td>'+esc(YL[q[2]===2?c.c2:c.c1])+'</td></tr>'});
+ h+='</table><p class="mu">K = lavora a maglia · T = tuck · S = slip · 0 = quel letto non lavora · Ks = knit sugli aghi della scheda. Il ciclo si ripete di <b>'+y.length+'</b> passate. Ogni passata del carrello è una riga del contarighe.</p>';
+ return h}
+function tecHtml(){return TECH.map(t=>'<details><summary>'+esc(t[0])+'</summary><p>'+esc(t[1])+'</p></details>').join('')}
+
+/* ---- disegno degli aghi ---- */
+function needles(){
+ const c=St,g=geom(c),T=g.T,ML=40,MT=26,avail=Math.max(200,$('#dfNw').clientWidth-ML-8);
+ const cw=clamp(Math.floor(avail/(T+1)),6,18),ch=Math.min(cw+2,20),gap=24;
+ const x=ctx($('#dfNd'),ML+(T+1)*cw+8,MT+2*ch+gap+14);
+ const ink=css('--ink'),card=css('--card'),line=css('--line'),mut=css('--mut'),acc=css('--acc');
+ x.fillStyle=card;x.fillRect(0,0,9999,9999);x.font='10px DM Sans,system-ui,sans-serif';x.textBaseline='middle';
+ const st=ST[c.st],mainOn=Array(T).fill(0),ribOn=Array(T).fill(0);
+ if(st.arr==='alt'){g.bed.forEach((b,w)=>{if(b===0)mainOn[w]=1;else ribOn[w]=1})}
+ else{mainOn.fill(1);ribOn.fill(1)}
+ const off=g.pitch==='H'?cw/2:0;
+ for(let k=0;k<T;k++){
+  x.fillStyle=mainOn[k]?ink:card;x.fillRect(ML+k*cw,MT,cw,ch);x.strokeStyle=line;x.strokeRect(ML+k*cw+.5,MT+.5,cw,ch);
+  x.fillStyle=ribOn[k]?acc:card;x.fillRect(ML+k*cw+off,MT+ch+gap,cw,ch);x.strokeRect(ML+k*cw+off+.5,MT+ch+gap+.5,cw,ch)}
+ x.fillStyle=mut;x.textAlign='right';x.fillText('principale',ML-4,MT+ch/2);x.fillText('ribber',ML-4,MT+ch+gap+ch/2);
+ x.textAlign='center';
+ for(let k=0;k<T;k++){const u=k-c.L,m=u<0?-u:u+1;if(k===0||k===T-1||m%5===0)x.fillText(lab(u),ML+k*cw+cw/2,MT-12)}
+ x.strokeStyle=acc;x.lineWidth=1.6;const z=ML+c.L*cw;x.beginPath();x.moveTo(z,MT-4);x.lineTo(z,MT+2*ch+gap+6);x.stroke();
+ $('#dfMsN').innerHTML=[[g.main,'aghi sul principale'],[g.rib,'aghi sul ribber'],['S'+c.L+' ↔ D'+c.R,'estremi sul principale'],[g.pitch,'passo del ribber']]
+  .map(v=>'<div class="mi"><b>'+v[0]+'</b><span>'+v[1]+'</span></div>').join('')}
+
+/* ---- anteprima ---- */
+function paint(x,c,ML,MT,cw,ch,done,blank){
+ const g=geom(c),H=g.hf===.5?Math.max(1,Math.floor(c.rows/2)):c.rows,y=cyc(c);
+ x.fillStyle=YN[c.c1];x.fillRect(ML,MT,g.W*cw,H*ch);
+ if(!y.length)return H;
+ for(let r=0;r<H;r++){
+  const pi=g.hf===.5?r*2:r,q=y[pi%y.length],col=YN[q[2]===2?c.c2:c.c1],Y=MT+(H-1-r)*ch;
+  for(let w=0;w<g.W;w++){
+   const bed=g.bed[w],a0=bed===0?q[0]:q[1],a=g.hf===.5?'K':a0,X=ML+w*cw;
+   let on=a;
+   if(a==='Ks'){on=((w>>1)+Math.floor(pi/2))%2===0?'K':'S'}
+   x.fillStyle=col;
+   if(on==='K'){x.fillRect(X,Y,cw+.4,ch+.4);if(bed===1&&g.hf!==.5){x.fillStyle='rgba(29,39,66,.2)';x.fillRect(X,Y,cw+.4,ch+.4)}}
+   else if(on==='T'){x.fillRect(X,Y+ch*.3,cw+.4,ch*.4);x.fillStyle='rgba(29,39,66,.1)';x.fillRect(X,Y,cw+.4,ch)}
+   else{x.fillStyle='rgba(29,39,66,.1)';x.fillRect(X,Y,cw+.4,ch);x.fillStyle=col;x.fillRect(X,Y+ch*.45,cw+.4,Math.max(1,ch*.1))}}}
+ if(done!=null){x.fillStyle='rgba(29,39,66,.36)';
+  const dd=g.hf===.5?Math.floor(done/2):done;
+  for(let r=0;r<Math.min(dd,H);r++)x.fillRect(ML,MT+(H-1-r)*ch,g.W*cw,ch);
+  if(dd<H){const Y=MT+(H-1-dd)*ch;x.fillStyle='rgba(43,76,201,.2)';x.fillRect(ML,Y,g.W*cw,ch);x.strokeStyle='#2b4cc9';x.lineWidth=2.5;x.strokeRect(ML,Y,g.W*cw,ch)}}
+ return H}
+let P2={MT:0,ch:1,H:1};
+function prev(){
+ const c=St,g=geom(c),q=GOF(),asp=q.s/q.r,ML=40,MT=20,avail=Math.max(200,$('#dfPw').clientWidth-ML-8);
+ const cw=clamp(Math.floor(avail/g.W*10)/10,1.6,16),H0=g.hf===.5?Math.max(1,Math.floor(c.rows/2)):c.rows,ch=cw*asp;
+ const x=ctx($('#dfPv'),ML+g.W*cw+8,MT+H0*ch+6);
+ x.fillStyle=css('--card');x.fillRect(0,0,9999,9999);
+ const H=paint(x,c,ML,MT,cw,ch,work?DONE():null);
+ P2={MT,ch,H};
+ x.fillStyle=css('--mut');x.font='10px DM Sans,system-ui,sans-serif';x.textAlign='right';x.textBaseline='middle';
+ for(let r=4;r<H;r+=5)x.fillText(r+1,ML-5,MT+(H-1-r)*ch+ch/2);
+ const wcm=g.W*10/q.s,hh=H*10/q.r;
+ $('#dfMs').innerHTML='<div class="mt"><b>Sul tessuto</b> col campione '+f1(q.s)+' × '+f1(q.r)+' ogni 10 cm · a riposo, le coste si stringono</div>'+
+  [[g.W,'maglie in larghezza'],[f1(wcm)+' cm','larghezza'],[H,g.hf===.5?'giri del tubo':'righe'],[f1(hh)+' cm','altezza'],
+   ...(g.circ?[[g.circ+' maglie','circonferenza del tubo']]:[])]
+  .map(v=>'<div class="mi"><b>'+v[0]+'</b><span>'+v[1]+'</span></div>').join('')}
+
+/* ---- Lavora ---- */
+const ln=t=>'<div class="ln nt">'+t+'</div>';
+function passTxt(c,i){
+ const q=passOf(c,i),d=dirOf(c,i),prevQ=i>0?passOf(c,i-1):null,rk=rackAt(c,i);
+ return{q,d,rk,yarn:q[2]===2?c.c2:c.c1,swap:prevQ&&(prevQ[2]===2?c.c2:c.c1)!==(q[2]===2?c.c2:c.c1)}}
+function wp(){
+ const el=$('#dfWp'),bar=$('#dfBar');bar.hidden=!work;
+ if(!work){el.innerHTML='';return}
+ const c=St,H=c.rows,d=DONE(),fin=d>=H,i=Math.min(d,H-1),y=cyc(c);
+ $('#dfCnt').textContent='fatte '+d+' / '+H;
+ let h;
+ if(fin)h='<div class="fr"><b class="big">Lavoro finito</b></div>';
+ else if(!y.length)h='<div class="fr"><b class="mm">Questo punto non ha un ciclo guidato: usa il contarighe.</b></div>';
+ else{
+  const t=passTxt(c,i),L=y.length,pos=i%L+1;
+  h='<div class="fr"><div class="rn"><span>Riga</span><b>'+(i+1)+'</b></div><div><div class="mm">Carrello '+t.d+' · '+dirTxt(t.d)+'</div><div class="mu">passata '+pos+' di '+L+' del ciclo · ripetizione '+(Math.floor(i/L)+1)+'</div></div></div>';
+  h+=ln('Principale: '+actTags(t.q[0])+' &nbsp; Ribber: '+actTags(t.q[1])+(y.some(z=>z[2]===2)?' &nbsp; Filo: <b>'+esc(YL[t.yarn])+'</b>':''));
+  if(t.swap)h+=ln('<b>Cambia filo:</b> ora '+esc(YL[t.yarn]));
+  if(t.rk)h+=ln('<b>Racking:</b> sposta la maniglia di '+t.rk.n+(t.rk.n===1?' scatto':' scatti')+' a '+t.rk.dir+' (ora a '+(t.rk.pos*c.rs>0?'+':'')+t.rk.pos*c.rs+')');
+  else if(c.st==='rack')h+=ln('Racking: resta a '+(rackPos(c,i)*c.rs>0?'+':'')+rackPos(c,i)*c.rs+' scatti dal centro');
+  const nx=[];for(let k=1;k<=3&&i+k<H;k++)nx.push(i+k);
+  nx.forEach(r=>{const u=passTxt(c,r);
+   h+='<div class="ln up" data-jr="'+r+'"><b>Riga '+(r+1)+'</b> · fra '+(r-i)+(r-i===1?' riga':' righe')+' — '+u.d+' · principale '+u.q[0]+' · ribber '+u.q[1]+
+    (u.swap?' · cambia filo '+esc(YL[u.yarn]):'')+(u.rk?' · racking '+u.rk.n+' a '+u.rk.dir:'')+'</div>'});
+  if(nx.length)h+='<div class="mu">Doppio tocco su una riga per portare il contarighe lì.</div>'}
+ h+='<div class="tr" style="margin:8px 0"><button id="dfRz">Azzera il contarighe</button></div>';
+ el.innerHTML=h;$('#dfRz').onclick=()=>{setDONE(0);render()};
+ el.querySelectorAll('[data-jr]').forEach(b=>{let t0=0;b.onclick=()=>{const n=Date.now();
+  if(n-t0<450){t0=0;setDONE(+b.dataset.jr);render()}else t0=n}});
+ const p=$('#dfPw');if(P2.H)p.scrollTop=P2.MT+(P2.H-1-Math.min(Math.floor(d/(geom(c).hf===.5?2:1)),P2.H-1))*P2.ch-p.clientHeight/2}
+
+/* ---- campi variabili dei punti ---- */
+function parUi(){
+ const c=St,pr=par(c),el=$('#dfPar');let h='';
+ const num=(id,l,v,a,b)=>'<label class="ag-l">'+l+'<input id="'+id+'" type="number" min="'+a+'" max="'+b+'" value="'+v+'" style="width:70px"></label>';
+ const sel=(id,l,v,o)=>'<label class="ag-l">'+l+'<select id="'+id+'">'+o.map(z=>'<option value="'+z[0]+'"'+(z[0]===v?' selected':'')+'>'+z[1]+'</option>').join('')+'</select></label>';
+ if(pr.includes('a'))h+=num('dfA','Aghi dritti (a)',c.a,1,6)+num('dfB','Aghi rovescio (b)',c.b,1,6);
+ if(pr.includes('tb'))h+=sel('dfTb','Il letto che fa tuck',c.tb,[['rib','ribber (liscio sul diritto)'],['main','principale']]);
+ if(pr.includes('bk'))h+=sel('dfBk','Il letto di dietro',c.bk,[['rib','ribber'],['main','principale']]);
+ if(pr.includes('rk'))h+=num('dfRk','Sposta ogni (righe)',c.rk,1,40)+num('dfRs','Scatti per mossa',c.rs,1,4)+num('dfRa','Mosse per lato',c.ra,1,6);
+ if(pr.includes('pn'))h+=num('dfPn','Righe su un letto',c.pn,1,20)+num('dfPs','Righe di sigillo',c.ps,1,6);
+ el.innerHTML=h;
+ const on=(id,k,a,b)=>{const e=$('#'+id);if(e)e.onchange=()=>{const v=Math.round(parseFloat(e.value));if(!isFinite(v))return;St[k]=clamp(v,a,b);touch();render()}};
+ on('dfA','a',1,6);on('dfB','b',1,6);on('dfRk','rk',1,40);on('dfRs','rs',1,4);on('dfRa','ra',1,6);on('dfPn','pn',1,20);on('dfPs','ps',1,6);
+ const tb=$('#dfTb');if(tb)tb.onchange=()=>{St.tb=tb.value;touch();render()};
+ const bk=$('#dfBk');if(bk)bk.onchange=()=>{St.bk=bk.value;touch();render()}}
+
+function ui(){
+ $('#vDfr').classList.toggle('aw',!!work);
+ document.querySelectorAll('#vDfr [data-dfm]').forEach(b=>b.classList.toggle('on',(b.dataset.dfm==='work')===!!work));
+ const set=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=v};
+ set('#dfName',St.n);set('#dfNote',St.note);set('#dfL',St.L);set('#dfR',St.R);set('#dfRows',St.rows);set('#dfStart',St.start);
+ set('#dfTm',St.tm);set('#dfTr',St.tr);set('#dfWt',St.wt);set('#dfYt',St.yt);
+ $('#dfMk').innerHTML=MACH.map(m=>'<option value="'+m.k+'"'+(m.k===St.mk?' selected':'')+'>'+m.n+'</option>').join('');
+ const grp={};SORT.forEach(k=>{(grp[ST[k].g]=grp[ST[k].g]||[]).push(k)});
+ $('#dfSt').innerHTML=Object.keys(grp).map(g=>'<optgroup label="'+g+'">'+grp[g].map(k=>'<option value="'+k+'"'+(k===St.st?' selected':'')+'>'+ST[k].n+'</option>').join('')+'</optgroup>').join('');
+ const gs=MQ().gauges(),cur=St.gid&&gs.some(z=>z.id===St.gid)?St.gid:MQ().gaugeId();
+ $('#dfG').innerHTML=gs.map(z=>'<option value="'+z.id+'"'+(z.id===cur?' selected':'')+'>'+esc((z.n||'Senza nome'))+' · '+f1((z.sm/z.sw)*10||0)+' × '+f1((z.sr/z.sh)*10||0)+'</option>').join('');
+ ['#dfC1','#dfC2'].forEach((id,i)=>$(id).innerHTML=YL.map((t,k)=>'<option value="'+k+'"'+((i?St.c2:St.c1)===k?' selected':'')+'>'+t+'</option>').join(''));
+ $('#dfC2').parentNode.hidden=!cyc(St).some(z=>z[2]===2);
+ $('#dfEdge').hidden=ST[St.st].arr!=='alt'||geom(St).edge;
+ $('#dfHt').textContent=ST[St.st].ref?ST[St.st].d:ST[St.st].d+' (Fonti: '+ST[St.st].src+'.)';
+ parUi()}
+function render(){
+ if(!St)return;
+ St.gid=St.gid&&MQ().gauges().some(z=>z.id===St.gid)?St.gid:'';
+ ui();
+ const g=geom(St);
+ needles();
+ $('#dfPre').innerHTML=pre(St,g);$('#dfCy').innerHTML=cycleTable(St);$('#dfTec').innerHTML=tecHtml();
+ prev();wp()}
+
+/* ---- eventi ---- */
+function open(id){const c=((MQ().L.dfr)||[]).find(z=>z.id===id&&!z.del);if(!c)return 0;
+ St=c;work=0;render();return 1}
+const on=(id,f)=>{const e=$(id);if(e)e.onchange=f};
+on('#dfMk',e=>{St.mk=e.target.value;loadPref();touch();render()});
+on('#dfSt',e=>{St.st=e.target.value;loadPref();touch();render()});
+on('#dfG',e=>{St.gid=e.target.value;touch();render()});
+on('#dfC1',e=>{St.c1=+e.target.value;touch();render()});on('#dfC2',e=>{St.c2=+e.target.value;touch();render()});
+on('#dfStart',e=>{St.start=e.target.value;touch();render()});
+const nm=(id,k,a,b)=>on(id,e=>{const v=Math.round(parseFloat(e.target.value));if(!isFinite(v))return;St[k]=clamp(v,a,b);touch();render()});
+nm('#dfL','L',1,100);nm('#dfR','R',1,100);nm('#dfRows','rows',1,1400);
+$('#dfName').oninput=e=>{St.n=e.target.value;touch()};
+$('#dfNote').oninput=e=>{St.note=e.target.value;touch()};
+[['#dfTm','tm'],['#dfTr','tr'],['#dfWt','wt'],['#dfYt','yt']].forEach(a=>{$(a[0]).oninput=e=>{St[a[1]]=e.target.value;savePref();touch()}});
+$('#dfEdge').onclick=()=>{const g=geom(St);if(g.edge)return;
+ /* il numero di aghi valido più vicino (a parità, uno in più) */
+ const lo=Math.floor((g.T-g.a)/g.p)*g.p+g.a,hi=lo+g.p;let Tn=(g.T-lo)<(hi-g.T)?lo:hi;
+ if(Tn-St.L<1)Tn+=g.p*Math.ceil((St.L+1-Tn)/g.p);
+ St.R=clamp(Tn-St.L,1,100);touch();render()};
+document.querySelectorAll('#vDfr [data-dfm]').forEach(b=>b.onclick=()=>{work=b.dataset.dfm==='work'?1:0;scrollTo(0,0);render()});
+$('#dfBp').onclick=()=>{if(DONE()<St.rows){setDONE(DONE()+1);render()}};
+$('#dfBm').onclick=()=>{if(DONE()>0){setDONE(DONE()-1);render()}};
+$('#dfBack').onclick=()=>MQ().go('home');
+$('#dfDup').onclick=()=>{const c=JSON.parse(JSON.stringify(St));c.id=uid();c.n=(St.n||'Doppia frontura')+' (copia)';c.cr=c.up=now();
+ const L=MQ().L;L.dfr.push(fix(c));MQ().save();MQ().later();open(c.id)};
+$('#dfDel').onclick=()=>{const L=MQ().L,i=L.dfr.findIndex(z=>z.id===St.id);
+ if(i>=0){L.dfr[i].del=1;L.dfr[i].up=now()}delete L.counters[dkey()];St=null;MQ().save();MQ().later();MQ().go('home')};
+addEventListener('resize',()=>{if(St&&$('#vDfr').classList.contains('on'))render()});
+addEventListener('keydown',e=>{
+ if(!St||!work||!$('#vDfr').classList.contains('on')||e.metaKey||e.ctrlKey||e.altKey)return;
+ const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+ if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();$('#dfBp').click()}
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();$('#dfBm').click()}});
+
+function thumb(c,px){try{const w=px||168,g=geom(c),cw=Math.max(1,w/g.W),ch=cw*.9,H=g.hf===.5?Math.max(1,Math.floor(c.rows/2)):c.rows,h=Math.max(40,Math.min(Math.round(w*.7),Math.round(H*ch)));
+ const cn=document.createElement('canvas');cn.width=w;cn.height=h;const x=cn.getContext('2d');if(!x)return'';
+ const rows=Math.max(1,Math.floor(h/ch));const c2=Object.assign({},c,{rows:g.hf===.5?rows*2:rows});
+ paint(x,c2,0,Math.max(0,h-rows*ch),cw,ch,null);return cn.toDataURL('image/png')}catch(e){return''}}
+window.__DFR={fix,create,thumb,open,show(){if(St)render()},
+ alive(){return !!(St&&((MQ().L.dfr)||[]).some(z=>z.id===St.id&&!z.del))},
+ sub(c){const s=ST[c.st];return s.n+' · '+mach(c).rib+' · S'+c.L+'–D'+c.R+' · '+c.rows+' righe'},
+ /* per le prove */
+ _geom:geom,_cyc:cyc,_rack:rackAt,_ST:ST,_MACH:MACH,_state(){return St}};
+})();
+</script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), K3='maglia-quadretti-v3', K2='maglia-quadretti-v2', K1='maglia-contagiri-v1';
@@ -2066,6 +2476,8 @@ function fixL(j){
  /* le schede perforate: la messa in regola la fa il loro modulo */
  j.cards=(j.cards||[]).map(c=>c&&c.del?c:(window.__SCH?__SCH.fixCard(c):c)).filter(Boolean);
  j.ago=(j.ago||[]).map(c=>c&&c.del?c:(window.__AGO?__AGO.fix(c):c)).filter(Boolean);
+ j.dfr=(j.dfr||[]).map(c=>c&&c.del?c:(window.__DFR?__DFR.fix(c):c)).filter(Boolean);
+ j.dfpref=j.dfpref||{};
  j.fb=Object.assign({key:'',pid:'',em:'',pw:'',auto:0},j.fb||{});
  if(!j.fb.key)j.fb.key=FBD.key;
  if(!j.fb.pid)j.fb.pid=FBD.pid;
@@ -4446,12 +4858,13 @@ function repaint(){
 function scrollBottom(){const w=$('#cvw');if(!w)return;w.scrollTop=w.scrollHeight;
  w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;rulers()}
 function go(v){view=v;
- ['vLock','vHome','vSet','vGauge','vProj','vSch','vAgo'].forEach(k=>$('#'+k).classList.toggle('on','v'+v.charAt(0).toUpperCase()+v.slice(1)===k));
+ ['vLock','vHome','vSet','vGauge','vProj','vSch','vAgo','vDfr'].forEach(k=>$('#'+k).classList.toggle('on','v'+v.charAt(0).toUpperCase()+v.slice(1)===k));
  if(v==='home'){homePanel();syBar()}
  if(v==='set'){setPanel();fbPanel();syBar()}
  if(v==='gauge'){ggFill()}
  if(v==='sch'&&window.__SCH)__SCH.show();
  if(v==='ago'&&window.__AGO)__AGO.show();
+ if(v==='dfr'&&window.__DFR)__DFR.show();
  if(v==='proj'){fill();applyFit();render();requestAnimationFrame(()=>{mode==='work'?center():scrollBottom()})}
  scrollTo(0,0)}
 
@@ -4459,7 +4872,7 @@ function go(v){view=v;
 window.__MQ={
  get L(){return L},
  save(){saveL()}, later(){FB.later()},
- gauge(){return GA(L.gid)}, gauges(){return GS()}, gaugeId(){return L.gid},
+ gauge(){return GA(L.gid)}, gaugeOf(id){return GA(id)}, gauges(){return GS()}, gaugeId(){return L.gid},
  useGauge(id){L.gid=id;A=null;saveL();FB.later()},
  openGauge(id){ggId=id;go('gauge')},
  go(v){go(v)}, touch(pane,fn){installTouch(pane,fn)}, coarse(){return coarse()},
@@ -4490,6 +4903,7 @@ function trashPanel(){const el=$('#trList');if(!el)return;
  L.gauges.forEach(z=>{if(z&&z.del&&z.sm!==undefined)it.push({z,t:'Campione',n:z.n||'Senza nome'})});
  (L.cards||[]).forEach(z=>{if(z&&z.del&&Array.isArray(z.m))it.push({z,t:'Scheda',n:z.n||'Senza nome'})});
  (L.ago||[]).forEach(z=>{if(z&&z.del&&Array.isArray(z.free))it.push({z,t:'Selezione aghi',n:z.n||'Senza nome'})});
+ (L.dfr||[]).forEach(z=>{if(z&&z.del&&z.st!==undefined)it.push({z,t:'Doppia frontura',n:z.n||'Senza nome'})});
  it.sort((a,b)=>(b.z.up||0)-(a.z.up||0));
  el.innerHTML=it.length?it.map((o,i)=>'<div class="rg"><span class="nmm">'+o.t+'</span><b>'+esc(o.n)+'</b>'+
   '<span class="mu">eliminato '+dstr(o.z.up||now())+'</span><button data-rs="'+i+'">Ripristina</button></div>').join('')
@@ -4545,6 +4959,7 @@ function thumbOf(z,px){
 /* ---------- schermata iniziale ---------- */
 const CRD=()=>(L.cards||[]).filter(z=>z&&!z.del);
 const AGO=()=>(L.ago||[]).filter(z=>z&&!z.del);
+const DFR=()=>(L.dfr||[]).filter(z=>z&&!z.del);
 /* chiaro o scuro: è una scelta del dispositivo, non dell'archivio condiviso */
 const THN={auto:'Tema: auto',light:'Tema: chiaro',dark:'Tema: scuro'};
 function themeGet(){try{const t=localStorage.getItem('mq-theme');return THN[t]?t:'auto'}catch(e){return 'auto'}}
@@ -4567,7 +4982,7 @@ $('#hmTheme').onclick=()=>{const t=themeGet();
 function homePanel(){
  themeApply();
  const P=PRv(),G=GSv(),C=CRD();
- $('#cP').textContent=P.length;$('#cG').textContent=G.length;$('#cS').textContent=C.length;$('#cA').textContent=AGO().length;
+ $('#cP').textContent=P.length;$('#cG').textContent=G.length;$('#cS').textContent=C.length;$('#cA').textContent=AGO().length;$('#cD').textContent=DFR().length;
  $('#hmGrid').style.setProperty('--cw',hsize+'px');
  $('#hmGrid').className='cards'+(hview==='list'?' list':'');
  $('#vwGrid').classList.toggle('on',hview==='grid');
@@ -4580,7 +4995,7 @@ function homePanel(){
   ? (nameOf(x)||'').localeCompare(nameOf(y)||'','it')
   : hsort==='old' ? (x.cr||x.up||0)-(y.cr||y.up||0) : (y.up||0)-(x.up||0));
  const hit=z=>!q||((nameOf(z)+' '+(z.note||'')).toLowerCase().includes(q));
- const items=srt((folder==='proj'?P:folder==='sch'?C:folder==='ago'?AGO():G).filter(hit));
+ const items=srt((folder==='proj'?P:folder==='sch'?C:folder==='ago'?AGO():folder==='dfr'?DFR():G).filter(hit));
  const px=hview==='list'?96:Math.round(hsize*1.6);
  $('#hmGrid').innerHTML=items.map(z=>{
   if(folder==='proj'){
@@ -4589,6 +5004,12 @@ function homePanel(){
     '<span class="ic fit">'+(t?'<img src="'+t+'" alt="">':'<span class="ph">disegno<br>non ancora<br>iniziato</span>')+'</span>'+
     '<span class="gr"><b>'+esc(z.name||'Senza nome')+'</b>'+
     '<span class="sub">'+np2+(np2===1?' pezzo':' pezzi')+' · '+z.needles+' aghi<br>'+dstr(z.up||z.cr||now())+'</span></span></button>'}
+  if(folder==='dfr'){
+   const t=window.__DFR?__DFR.thumb(z,px):'';
+   return '<button class="card" data-od="'+z.id+'">'+
+    '<span class="ic fit">'+(t?'<img src="'+t+'" alt="">':'<span class="ph">doppia<br>frontura</span>')+'</span>'+
+    '<span class="gr"><b>'+esc(z.n||'Senza nome')+'</b>'+
+    '<span class="sub">'+(window.__DFR?esc(__DFR.sub(z)):'')+'<br>'+dstr(z.up||z.cr||now())+'</span></span></button>'}
   if(folder==='ago'){
    const t=window.__AGO?__AGO.thumb(z,px):'';
    return '<button class="card" data-oa="'+z.id+'">'+
@@ -4610,6 +5031,7 @@ function homePanel(){
  $('#hmEmpty').hidden=!!items.length;
  $('#hmEmpty').textContent=items.length?'':(q?'Nessun risultato per «'+hq+'».'
   :folder==='ago'?'Ancora nessuna selezione a mano. Premi «Nuova selezione aghi» per cominciare.'
+  :folder==='dfr'?'Ancora nessun lavoro in doppia frontura. Premi «Nuova doppia frontura» per cominciare.'
   :folder==='sch'?'Ancora nessuna scheda perforata. Premi «Nuova scheda» per cominciare.'
   :folder==='proj'?'Ancora nessun progetto. Premi «Crea progetto» per cominciare.'
   :'Ancora nessun campione. Falli man mano che lavori i quadrati di prova: li ritrovi qui quando ti servono.');
@@ -4618,7 +5040,9 @@ function homePanel(){
  $('#hmGrid').querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{
   if(window.__SCH&&__SCH.open(b.dataset.os))go('sch')});
  $('#hmGrid').querySelectorAll('[data-oa]').forEach(b=>b.onclick=()=>{
-  if(window.__AGO&&__AGO.open(b.dataset.oa))go('ago')})}
+  if(window.__AGO&&__AGO.open(b.dataset.oa))go('ago')});
+ $('#hmGrid').querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{
+  if(window.__DFR&&__DFR.open(b.dataset.od))go('dfr')})}
 function nameOf(z){return z.n!==undefined?(z.n||''):(z.name||'')}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{folder=b.dataset.f;hq='';homePanel()});
 $('#vwGrid').onclick=()=>{hview='grid';homePanel()};
@@ -4635,6 +5059,11 @@ $('#hmNewS').onclick=()=>{
  const c=__SCH.create('Nuova scheda');
  L.cards=L.cards||[];L.cards.push(c);saveL();FB.later();
  if(__SCH.open(c.id))go('sch')};
+$('#hmNewD').onclick=()=>{
+ if(!window.__DFR)return;
+ const c=__DFR.create('Nuova doppia frontura');
+ L.dfr=L.dfr||[];L.dfr.push(c);saveL();FB.later();
+ if(__DFR.open(c.id))go('dfr')};
 $('#hmNewA').onclick=()=>{
  if(!window.__AGO)return;
  const c=__AGO.create('Nuova selezione');
@@ -4784,18 +5213,19 @@ const FB={
   if(this.busy||!this.cfg().key)return;
   this.busy=1;
   try{
-   const [rg,rp,rc,rn]=await Promise.all([this.list('gauges'),this.list('projects'),this.list('cards'),this.list('needles')]);
+   const [rg,rp,rc,rn,rd]=await Promise.all([this.list('gauges'),this.list('projects'),this.list('cards'),this.list('needles'),this.list('doublebeds')]);
    let ch=0;
    ch|=this.merge(rg,L.gauges,s=>{try{const o=JSON.parse(s);return o&&o.n!==undefined?o:null}catch(e){return null}});
    ch|=this.merge(rp,L.projects,s=>decProj(s));
-   L.cards=L.cards||[];L.ago=L.ago||[];
+   L.cards=L.cards||[];L.ago=L.ago||[];L.dfr=L.dfr||[];
+   ch|=this.merge(rd,L.dfr,s=>{try{const o=JSON.parse(s);return(o&&o.st!==undefined&&window.__DFR)?__DFR.fix(o):null}catch(e){return null}});
    ch|=this.merge(rn,L.ago,s=>{try{const o=JSON.parse(s);return(o&&Array.isArray(o.free)&&window.__AGO)?__AGO.fix(o):null}catch(e){return null}});
    ch|=this.merge(rc,L.cards,s=>{try{const o=JSON.parse(s);
     return(o&&Array.isArray(o.m)&&window.__SCH)?__SCH.fixCard(o):null}catch(e){return null}});
    /* invia ciò che qui è più recente */
    const jobs=[];
    const mk=(col,arr,enc)=>arr.forEach(z=>{
-    const r=(col==='gauges'?rg:col==='cards'?rc:col==='needles'?rn:rp).find(x=>x.id===z.id);
+    const r=(col==='gauges'?rg:col==='cards'?rc:col==='needles'?rn:col==='doublebeds'?rd:rp).find(x=>x.id===z.id);
     if(r&&r.up>=(z.up||0))return;
     if(z.v0||(L.pushed[z.id]===z.up&&r))return;
     jobs.push(this.put(col,z.id,z.del?'':enc(z),z.up||now(),!!z.del).then(()=>{L.pushed[z.id]=z.up}))});
@@ -4803,6 +5233,7 @@ const FB={
    mk('projects',L.projects,z=>encProj(z));
    mk('cards',L.cards,z=>JSON.stringify(z));
    mk('needles',L.ago,z=>JSON.stringify(z));
+   mk('doublebeds',L.dfr,z=>JSON.stringify(z));
    await Promise.all(jobs);
    /* se qualcosa è arrivato, riallinea ciò che è aperto */
    if(ch){
@@ -4817,7 +5248,8 @@ const FB={
     S.cur=clamp(S.cur|0,0,S.ps.length-1);A=null;PT=null;
     /* se la scheda aperta è stata eliminata altrove, torna all'archivio */
     if(view==='sch'&&window.__SCH&&!__SCH.alive())go('home');
-    if(view==='ago'&&window.__AGO&&!__AGO.alive())go('home')}
+    if(view==='ago'&&window.__AGO&&!__AGO.alive())go('home');
+    if(view==='dfr'&&window.__DFR&&!__DFR.alive())go('home')}
    this.last=now();saveL();this.set('on','');
    if(ch){fill();repaint()}else if(!silent)repaint()}
   catch(e){this.set('err',String(e.message||e))}
