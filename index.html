@@ -139,6 +139,15 @@ p.st{color:var(--mut);font-size:13px;margin:6px 0}
 .secbar button{flex:1;padding:14px 12px;font-size:1.05em;font-weight:800;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px}
 .secbar button.on{background:var(--ink);color:var(--onink);border-color:var(--ink)}
 .secbar span{font-weight:400;opacity:.7;margin-left:6px}
+.idl{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.ide{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.ide .pn{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--onink);display:flex;align-items:center;justify-content:center;font:700 20px var(--serif)}
+.ide .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ide input.nm{font-weight:700}
+.ide textarea{min-height:58px;width:100%;box-sizing:border-box}
+.ide .ac2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ide .ac2 input[type=number]{width:66px}
+.ideN{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,164px),1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px;cursor:pointer;
  display:flex;flex-direction:column;gap:7px;text-align:left;align-items:stretch}
@@ -471,16 +480,17 @@ nav button{flex:1 1 90px;padding:10px 6px;font-weight:700}
 </div>
 </div>
 <div class="sy" id="sy"></div>
-<div class="secbar" id="secBar"><button data-sec="s">Singola frontura</button><button data-sec="d">Doppia frontura</button></div>
+<div class="secbar" id="secBar"><button data-sec="s">Singola frontura</button><button data-sec="d">Doppia frontura</button><button data-sec="i">Idee <span id="cI">0</span></button></div>
 <div class="tabs" id="tabsS"><button data-f="proj">Progetti <span id="cP">0</span></button><button data-f="gauge">Campioni <span id="cG">0</span></button><button data-f="sch">Schede <span id="cS">0</span></button><button data-f="ago">Aghi <span id="cA">0</span></button></div>
 <div class="tabs" id="tabsD" hidden><button data-f="dfr">Lavori <span id="cD">0</span></button><button data-f="gauge">Campioni <span id="cG2">0</span></button></div>
-<div class="tr" style="margin:10px 0">
+<div class="tr" id="hmSrch" style="margin:10px 0">
 <input id="hmQ" placeholder="Cerca per nome o note..." style="flex:1 1 220px">
 <select id="hmSort"><option value="up">Ultima modifica</option><option value="name">Nome A–Z</option><option value="old">Più vecchi</option></select>
 </div>
 <div id="hmGrid" class="cards"></div>
 <div id="hmEmpty" class="empty"></div>
-<div class="tr" style="margin:16px 0 8px"><button id="hmNewP" class="big2">Crea progetto</button><button id="hmNewG" class="big2 alt">Nuovo campione</button><button id="hmNewS" class="big2 alt">Nuova scheda</button><button id="hmNewA" class="big2 alt">Nuova selezione aghi</button><button id="hmNewD" class="big2 alt">Nuova doppia frontura</button></div>
+<div id="hmIdeas" hidden></div>
+<div class="tr" id="hmNewRow" style="margin:16px 0 8px"><button id="hmNewP" class="big2">Crea progetto</button><button id="hmNewG" class="big2 alt">Nuovo campione</button><button id="hmNewS" class="big2 alt">Nuova scheda</button><button id="hmNewA" class="big2 alt">Nuova selezione aghi</button><button id="hmNewD" class="big2 alt">Nuova doppia frontura</button></div>
 </div>
 
 <div class="vw" id="vSet">
@@ -2518,6 +2528,7 @@ function fixL(j){
  j.ago=(j.ago||[]).map(c=>c&&c.del?c:(window.__AGO?__AGO.fix(c):c)).filter(Boolean);
  j.dfr=(j.dfr||[]).map(c=>c&&c.del?c:(window.__DFR?__DFR.fix(c):c)).filter(Boolean);
  j.dfpref=j.dfpref||{};
+ j.ideas=ideasFix(j.ideas);
  /* una volta sola: i lavori a doppia frontura fatti prima della separazione tenevano un campione
     della singola; ne ricevono una copia propria, così non cambia nulla per chi li ha già fatti */
  if(!j.frs){
@@ -5071,7 +5082,7 @@ $('#gc').onclick=()=>{const g={...GA().c,id:uid(),n:(GA().c.n||'Campione')+' (co
  L.gauges.push(g);ggId=g.id;saveG(g);go('gauge')};
 
 /* ---------- viste: blocco, archivio, impostazioni, campione, progetto ---------- */
-let sec=(()=>{try{return localStorage.getItem('mq-sec')==='d'?'d':'s'}catch(e){return 's'}})(), folderBy={s:'proj',d:'dfr'}, view='home', folder='proj', hview='grid', hsize=164, hsort='up', hq='', ggId='';
+let sec=(()=>{try{const v=localStorage.getItem('mq-sec');return v==='d'||v==='i'?v:'s'}catch(e){return 's'}})(), folderBy={s:'proj',d:'dfr'}, view='home', folder='proj', hview='grid', hsize=164, hsort='up', hq='', ggId='';
 function repaint(){
  if(view==='home')homePanel();
  else if(view==='set'){setPanel();fbPanel()}
@@ -5129,12 +5140,14 @@ function trashPanel(){const el=$('#trList');if(!el)return;
  (L.cards||[]).forEach(z=>{if(z&&z.del&&Array.isArray(z.m))it.push({z,t:'Scheda',n:z.n||'Senza nome'})});
  (L.ago||[]).forEach(z=>{if(z&&z.del&&Array.isArray(z.free))it.push({z,t:'Selezione aghi',n:z.n||'Senza nome'})});
  (L.dfr||[]).forEach(z=>{if(z&&z.del&&z.st!==undefined)it.push({z,t:'Doppia frontura',n:z.n||'Senza nome'})});
+ (L.ideas||[]).forEach(z=>{if(z&&z.del&&z.pr!==undefined)it.push({z,t:'Idea di progetto',n:(z.n||'Senza nome')+' · '+pName(z.u)})});
  it.sort((a,b)=>(b.z.up||0)-(a.z.up||0));
  el.innerHTML=it.length?it.map((o,i)=>'<div class="rg"><span class="nmm">'+o.t+'</span><b>'+esc(o.n)+'</b>'+
   '<span class="mu">eliminato '+dstr(o.z.up||now())+'</span><button data-rs="'+i+'">Ripristina</button></div>').join('')
   :'<p class="st">Il cestino è vuoto.</p>';
  el.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const o=it[+b.dataset.rs];
-  delete o.z.del;o.z.up=now();saveL();FB.later();trashPanel();homePanel()})}
+  if(o.t==='Idea di progetto')ideaRestore(o.z);else{delete o.z.del;o.z.up=now()}
+  saveL();FB.later();trashPanel();homePanel()})}
 function setPanel(){
  $('#stMsg').textContent=L.lock?'C’è una password impostata.':'Nessuna password: l’app si apre subito.';
  $('#stOff').hidden=!L.lock;trashPanel()}
@@ -5205,8 +5218,78 @@ $('#hmTheme').onclick=()=>{const t=themeGet();
  const next=t==='auto'?'light':t==='light'?'dark':'auto';
  try{localStorage.setItem('mq-theme',next)}catch(e){}
  themeApply();if(view==='proj'||view==='sch')repaint&&repaint()};
+/* ---------- idee di progetti: una lista per ognuno, con priorità 1, 2, 3… senza buchi né doppioni ---------- */
+const PEOPLE=[['c','Cate'],['e','Ele'],['l','Luca']];
+const pName=u=>(PEOPLE.find(p=>p[0]===u)||PEOPLE[0])[1];
+let who='';   /* di proposito non si ricorda: ogni volta si sceglie la propria lista, così nessuno scrive in quella di un altro */
+const IDE=u=>(L.ideas||[]).filter(z=>z&&!z.del&&(!u||z.u===u)).sort((a,b)=>(a.pr-b.pr)||((a.cr||0)-(b.cr||0)));
+function ideasFix(arr){
+ const a=(Array.isArray(arr)?arr:[]).filter(z=>z&&typeof z==='object').map(z=>{
+  const o={id:z.id||uid(),u:PEOPLE.some(p=>p[0]===z.u)?z.u:'c',n:String(z.n||''),note:String(z.note||''),pr:Math.max(1,Math.round(+z.pr)||1),cr:z.cr||now(),up:z.up||now()};
+  if(z.del)o.del=1;return o});
+ PEOPLE.forEach(([u])=>a.filter(z=>!z.del&&z.u===u).sort((x,y)=>(x.pr-y.pr)||((x.cr||0)-(y.cr||0))).forEach((z,i)=>{z.pr=i+1}));
+ return a}
+function ideaNorm(){PEOPLE.forEach(([u])=>IDE(u).forEach((z,i)=>{if(z.pr!==i+1){z.pr=i+1;z.up=now()}}))}
+const ideaOf=id=>(L.ideas||[]).find(x=>x.id===id&&!x.del);
+/* una nuova idea con la priorità di un'altra: quella e tutte le successive scalano di uno */
+function ideaAdd(n,note,p,u){if(!PEOPLE.some(x=>x[0]===u))return null;const a=IDE(u);L.ideas=L.ideas||[];
+ p=clamp(Math.round(+p)||a.length+1,1,a.length+1);
+ a.forEach(z=>{if(z.pr>=p){z.pr++;z.up=now()}});
+ const z={id:uid(),u:u,n:n,note:note||'',pr:p,cr:now(),up:now()};L.ideas.push(z);return z}
+/* cambiare la priorità a un'idea già inserita: chi sta in mezzo scala di uno, gli altri non si muovono */
+function ideaMove(id,p){const z=ideaOf(id);if(!z)return;const a=IDE(z.u);
+ p=clamp(Math.round(+p)||z.pr,1,a.length);const o=z.pr;if(p===o)return;
+ a.forEach(x=>{if(x===z)return;
+  if(p<o&&x.pr>=p&&x.pr<o){x.pr++;x.up=now()}
+  else if(p>o&&x.pr>o&&x.pr<=p){x.pr--;x.up=now()}});
+ z.pr=p;z.up=now()}
+function ideaDel(id){const z=ideaOf(id);if(!z)return;z.del=1;z.up=now();ideaNorm()}
+function ideaRestore(z){delete z.del;const p=Math.max(1,z.pr|0||1);
+ IDE(z.u).forEach(x=>{if(x!==z&&x.pr>=p){x.pr++;x.up=now()}});z.up=now();ideaNorm()}
+/* passare un'idea a un'altra persona: va in fondo alla sua lista, e la lista di prima si richiude */
+function ideaGive(id,u2){const z=ideaOf(id);if(!z||z.u===u2||!PEOPLE.some(p=>p[0]===u2))return;
+ z.u=u2;z.pr=IDE(u2).filter(x=>x!==z).length+1;z.up=now();ideaNorm()}
+function ideasPanel(){
+ const el=$('#hmIdeas'),a=who?IDE(who):[],nm=pName(who);
+ const tabs='<div class="tabs" id="ideaTabs">'+PEOPLE.map(p=>'<button data-w="'+p[0]+'"'+(p[0]===who?' class="on"':'')+'>'+p[1]+' <span>'+IDE(p[0]).length+'</span></button>').join('')+'</div>';
+ const pick=()=>el.querySelectorAll('#ideaTabs [data-w]').forEach(b=>b.onclick=()=>{who=b.dataset.w;ideasPanel()});
+ if(!who){el.innerHTML=tabs+'<p class="st" style="margin-top:14px"><b>Scegli la tua lista</b>: Cate, Ele o Luca. Le idee nuove finiscono nella lista che apri.</p>';pick();return}
+ el.innerHTML=tabs+'<div class="ideN"><b>Nuova idea di '+nm+'</b>'+
+  '<input id="idN" placeholder="Nome (es. cardigan a coste, coperta a pannelli…)">'+
+  '<textarea id="idD" placeholder="Spiegazione: cosa vorresti fare, filato, macchina, misure, note…"></textarea>'+
+  '<div class="ac2" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="mu">Priorità <input id="idP" type="number" min="1" max="'+(a.length+1)+'" value="'+(a.length+1)+'" style="width:66px"></label>'+
+  '<button id="idA" class="big2">Aggiungi</button></div>'+
+  '<span class="mu">1 = la prima da fare. Se scegli un numero già usato, quell’idea e tutte le successive scalano di uno. Ognuno ha la sua lista.</span></div>'+
+  (a.length?'<div class="idl">'+a.map((z,i)=>'<div class="ide" data-i="'+z.id+'"><div class="pn">'+z.pr+'</div><div class="bd">'+
+   '<input class="nm" data-f="n" value="'+esc(z.n)+'" placeholder="Senza nome">'+
+   '<textarea data-f="note" placeholder="Spiegazione…">'+esc(z.note)+'</textarea>'+
+   '<div class="ac2"><label class="mu">Priorità <input type="number" data-f="pr" min="1" max="'+a.length+'" value="'+z.pr+'"></label>'+
+   '<button data-up="'+z.id+'"'+(i===0?' disabled':'')+' title="Una posizione più su">↑</button>'+
+   '<button data-dn="'+z.id+'"'+(i===a.length-1?' disabled':'')+' title="Una posizione più giù">↓</button>'+
+   '<label class="mu">Di <select data-gv="'+z.id+'">'+PEOPLE.map(p=>'<option value="'+p[0]+'"'+(p[0]===z.u?' selected':'')+'>'+p[1]+'</option>').join('')+'</select></label>'+
+   '<button data-rm="'+z.id+'">Elimina</button></div></div></div>').join('')+'</div>'
+   :'<p class="st" style="margin-top:12px">Ancora nessuna idea di '+nm+'. Scrivi qui sopra il nome e la spiegazione di un progetto che ha in mente.</p>');
+ const done=()=>{saveL();FB.later();homePanel()};
+pick();
+ $('#idA').onclick=()=>{const n=$('#idN').value.trim();if(!n){$('#idN').focus();return}
+  ideaAdd(n,$('#idD').value.trim(),$('#idP').value,who);done()};
+ el.querySelectorAll('.ide').forEach(box=>{const id=box.dataset.i;
+  box.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=()=>{
+   const z=ideaOf(id);if(!z)return;const f=inp.dataset.f;
+   if(f==='pr'){ideaMove(id,inp.value);done()}
+   else{z[f]=inp.value;z.up=now();saveL();FB.later()}});
+  box.querySelector('[data-up]').onclick=()=>{ideaMove(id,ideaOf(id).pr-1);done()};
+  box.querySelector('[data-dn]').onclick=()=>{ideaMove(id,ideaOf(id).pr+1);done()};
+  box.querySelector('[data-gv]').onchange=e=>{ideaGive(id,e.target.value);done()};
+  box.querySelector('[data-rm]').onclick=()=>{ideaDel(id);done()}})}
 function homePanel(){
  themeApply();
+ $('#cI').textContent=IDE().length;
+ {const isI=sec==='i';
+  $('#secBar').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sec===sec));
+  ['#hmSrch','#hmGrid','#hmEmpty','#hmNewRow'].forEach(k=>{$(k).style.display=isI?'none':''});
+  $('#hmIdeas').hidden=!isI;
+  if(isI){$('#tabsS').hidden=true;$('#tabsD').hidden=true;ideasPanel();return}}
  const P=PRv(),G=GSv(sec),C=CRD();
  if(sec==='d'){if(folder!=='dfr'&&folder!=='gauge')folder='dfr'}else if(folder==='dfr')folder='proj';
  folderBy[sec]=folder;
@@ -5279,7 +5362,8 @@ function nameOf(z){return z.n!==undefined?(z.n||''):(z.name||'')}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{folder=b.dataset.f;hq='';homePanel()});
 $('#secBar').querySelectorAll('button').forEach(b=>b.onclick=()=>{
  sec=b.dataset.sec;try{localStorage.setItem('mq-sec',sec)}catch(e){}
- folder=folderBy[sec];hq='';homePanel()});
+ if(sec==='i')who='';
+ folder=folderBy[sec]||folder;hq='';homePanel()});
 $('#vwGrid').onclick=()=>{hview='grid';homePanel()};
 $('#vwList').onclick=()=>{hview='list';homePanel()};
 $('#hmSize').onchange=e=>{hsize=+e.target.value;homePanel()};
@@ -5456,26 +5540,32 @@ const FB={
   this.busy=1;
   try{
    const [rg,rp,rc,rn,rd]=await Promise.all([this.list('gauges'),this.list('projects'),this.list('cards'),this.list('needles'),this.list('doublebeds')]);
+   const ri=await this.list('ideas').catch(()=>[]);
    let ch=0;
    ch|=this.merge(rg,L.gauges,s=>{try{const o=JSON.parse(s);return o&&o.n!==undefined?o:null}catch(e){return null}});
    ch|=this.merge(rp,L.projects,s=>decProj(s));
    L.cards=L.cards||[];L.ago=L.ago||[];L.dfr=L.dfr||[];
    ch|=this.merge(rd,L.dfr,s=>{try{const o=JSON.parse(s);return(o&&o.st!==undefined&&window.__DFR)?__DFR.fix(o):null}catch(e){return null}});
+   L.ideas=L.ideas||[];
+   ch|=this.merge(ri,L.ideas,s=>{try{const o=JSON.parse(s);return(o&&o.pr!==undefined)?o:null}catch(e){return null}});
+   if(ch)ideaNorm();
    ch|=this.merge(rn,L.ago,s=>{try{const o=JSON.parse(s);return(o&&Array.isArray(o.free)&&window.__AGO)?__AGO.fix(o):null}catch(e){return null}});
    ch|=this.merge(rc,L.cards,s=>{try{const o=JSON.parse(s);
     return(o&&Array.isArray(o.m)&&window.__SCH)?__SCH.fixCard(o):null}catch(e){return null}});
    /* invia ciò che qui è più recente */
    const jobs=[];
    const mk=(col,arr,enc)=>arr.forEach(z=>{
-    const r=(col==='gauges'?rg:col==='cards'?rc:col==='needles'?rn:col==='doublebeds'?rd:rp).find(x=>x.id===z.id);
+    const r=(col==='gauges'?rg:col==='cards'?rc:col==='needles'?rn:col==='doublebeds'?rd:col==='ideas'?ri:rp).find(x=>x.id===z.id);
     if(r&&r.up>=(z.up||0))return;
     if(z.v0||(L.pushed[z.id]===z.up&&r))return;
-    jobs.push(this.put(col,z.id,z.del?'':enc(z),z.up||now(),!!z.del).then(()=>{L.pushed[z.id]=z.up}))});
+    const pj=this.put(col,z.id,z.del?'':enc(z),z.up||now(),!!z.del).then(()=>{L.pushed[z.id]=z.up});
+    jobs.push(col==='ideas'?pj.catch(()=>{}):pj)});
    mk('gauges',L.gauges,z=>JSON.stringify(z));
    mk('projects',L.projects,z=>encProj(z));
    mk('cards',L.cards,z=>JSON.stringify(z));
    mk('needles',L.ago,z=>JSON.stringify(z));
    mk('doublebeds',L.dfr,z=>JSON.stringify(z));
+   mk('ideas',L.ideas,z=>JSON.stringify(z));
    await Promise.all(jobs);
    /* se qualcosa è arrivato, riallinea ciò che è aperto */
    if(ch){
