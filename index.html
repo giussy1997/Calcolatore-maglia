@@ -67,6 +67,7 @@ canvas{display:block;touch-action:none}
 .ms .mi b{font:700 21px/1.1 var(--serif);font-variant-numeric:tabular-nums}
 .ms .mi span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .ht{margin:8px 0;padding:8px 11px;border-left:3px solid var(--acc);background:var(--accbg);border-radius:0 8px 8px 0;min-height:36px;font-size:14px}
+.ck{display:flex;gap:8px;align-items:center;margin:6px 0}
 .fr{border:3px double var(--ink);border-radius:14px;padding:12px 16px;display:flex;gap:18px;align-items:center;background:var(--card);flex-wrap:wrap}
 .rn{text-align:center;min-width:94px}.rn span{display:block;color:var(--mut);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .rn b,.big{font:700 44px/1 var(--serif);font-variant-numeric:tabular-nums}
@@ -541,6 +542,7 @@ nav button{flex:1 1 90px;padding:10px 6px;font-weight:700}
 <div class="tr"><button id="ggUse">Usa nei progetti</button><button id="ggDel">Elimina</button></div></div>
 <input id="ggName" class="t" placeholder="Nome del campione (il filato usato)">
 <input id="ggNote" class="n" placeholder="Note: tensione del guidafilo, punto, aghi in lavoro...">
+<label class="ck"><input type="checkbox" id="gg_fr"> <b>Doppia frontura</b> (campione fatto con il ribber)</label>
 <p class="st" id="ggFr"></p>
 <div class="gph">
 <div class="phw" id="ggPhw"><img id="ggImg" alt=""><span class="phz" id="ggPhz">Nessuna foto</span></div>
@@ -562,10 +564,18 @@ nav button{flex:1 1 90px;padding:10px 6px;font-weight:700}
 <h3>Peso, dal campione intero</h3>
 <p class="st">Il campione lo pesi tutto, non solo il pezzo misurato col righello. Scrivi quanti aghi avevi messo in lavoro <b>per lato</b> e quante righe hai fatto <b>in tutto</b>, come dice il manuale della macchina. Lasciandoli a zero, il peso resta riferito alle maglie e righe contate qui sopra, come prima.</p>
 <div class="g2">
-<label>Aghi in lavoro per lato<input id="gg_wl" type="number" step="1" min="0"></label>
+<label id="ggWLW">Aghi in lavoro per lato<input id="gg_wl" type="number" step="1" min="0"></label>
 <label>Righe lavorate in tutto<input id="gg_wr" type="number" step="1" min="0"></label>
 <label>Peso del campione (g)<input id="gg_wt" type="number" step="any"></label>
 </div>
+<div id="ggDW" hidden>
+<p class="st">Doppia frontura: scrivi gli aghi <b>in lavoro per lato su ciascun letto</b>, non il totale. Esempio coste 2x2 strette: sul letto che lavora meno resta un solo ago a riposo fra i gruppi; coste 2x2 larghe: due aghi a riposo di fila, poi due in lavoro, e così via. Il peso del campione si divide sui soli aghi che lavorano.</p>
+<div class="g2">
+<label>Aghi in lavoro per lato, prima frontura<input id="gg_nm" type="number" step="1" min="0"></label>
+<label>Aghi in lavoro per lato, seconda frontura<input id="gg_nr" type="number" step="1" min="0"></label>
+<label>Aghi a riposo di fila, prima frontura<input id="gg_rm" type="number" step="1" min="0"></label>
+<label>Aghi a riposo di fila, seconda frontura<input id="gg_rr" type="number" step="1" min="0"></label>
+</div></div>
 <div class="ln" id="ggOut"></div>
 </div>
 
@@ -2317,7 +2327,7 @@ function ui(){
  $('#dfMk').innerHTML=MACH.map(m=>'<option value="'+m.k+'"'+(m.k===St.mk?' selected':'')+'>'+m.n+'</option>').join('');
  const grp={};SORT.forEach(k=>{(grp[ST[k].g]=grp[ST[k].g]||[]).push(k)});
  $('#dfSt').innerHTML=Object.keys(grp).map(g=>'<optgroup label="'+g+'">'+grp[g].map(k=>'<option value="'+k+'"'+(k===St.st?' selected':'')+'>'+ST[k].n+'</option>').join('')+'</optgroup>').join('');
- const gs=MQ().gauges('d'),cur=St.gid&&gs.some(z=>z.id===St.gid)?St.gid:MQ().gaugeId('d');
+ const gs=MQ().gauges(),cur=St.gid&&gs.some(z=>z.id===St.gid)?St.gid:MQ().gaugeId('d');
  $('#dfG').innerHTML=gs.map(z=>'<option value="'+z.id+'"'+(z.id===cur?' selected':'')+'>'+esc((z.n||'Senza nome'))+' · '+f1((z.sm/z.sw)*10||0)+' × '+f1((z.sr/z.sh)*10||0)+'</option>').join('');
  {const gg=MQ().gaugeOf(cur).c,t1=gg.t1||'',t2=gg.t2||'';
   $('#dfGt').innerHTML=(t1||t2)
@@ -2331,7 +2341,7 @@ function ui(){
  parUi()}
 function render(){
  if(!St)return;
- St.gid=St.gid&&MQ().gauges('d').some(z=>z.id===St.gid)?St.gid:'';
+ St.gid=St.gid&&MQ().gauges().some(z=>z.id===St.gid)?St.gid:'';
  ui();
  const g=geom(St);
  needles();
@@ -2414,6 +2424,7 @@ const GS=fr=>L.gauges.filter(z=>!z.del&&(!fr||FR(z)===fr));           /* campion
 const PR=()=>L.projects.filter(z=>!z.del);         /* progetti vivi */
 /* v0 = segnaposto creati all'avvio: esistono per far funzionare l'app, ma non si mostrano */
 const GSv=fr=>GS(fr).filter(z=>!z.v0);
+const GP=()=>{const a=GSv();return a.length?a:GS()};   /* campioni scegliibili in un lavoro: tutti, singola e doppia insieme */
 const PRv=()=>PR().filter(z=>!z.v0);
 const dkey=()=>S.id+'|'+S.cur;
 const DONE=()=>L.counters[dkey()]|0;
@@ -2436,12 +2447,14 @@ const U8=n=>new Uint8Array(n);
 /* maglie-riga del campione che hai pesato: tutti gli aghi in lavoro per tutte
    le righe fatte. Se non li hai scritti, ripiego sul pezzo misurato col righello. */
 function wCells(c){
- const n=(c.wl|0)*2, r=c.wr|0;
+ const r=c.wr|0;
+ if(FR(c)==='d'){const nd=((c.nm|0)+(c.nr|0))*2;if(nd>0&&r>0)return nd*r}
+ const n=(c.wl|0)*2;
  if(n>0&&r>0)return n*r;
  return (c.sm*c.sr)||0}
 /* il campione appartiene al progetto (S.gid): cambiarlo altrove non lo tocca.
    L.gid resta il predefinito per i progetti nuovi, le schede e i disegni aghi. */
-const gidP=()=>(S&&S.gid&&GS('s').some(z=>z.id===S.gid))?S.gid:L.gid;
+const gidP=()=>(S&&S.gid&&GS().some(z=>z.id===S.gid))?S.gid:L.gid;
 function GA(id0){const g=GS(),want=id0||gidP(),c=g.find(z=>z.id===want)||g.find(z=>z.id===L.gid)||g[0]||ng('Campione');
  const s=(c.sm/c.sw)*10||36, r=(c.sr/c.sh)*10||62;
  const cel=wCells(c);
@@ -2456,7 +2469,7 @@ function rowsOf(q,g){return q.unit==='cm'?clamp(Math.round((q.hcm||40)*g.r/10),1
 function np(n){return{name:n,unit:'st',rows:120,hcm:40,shapes:[],div:[],regions:[],paint:[],add:[],rem:[],pts:[],ruler:[],rcl:0}}
 /* wl = aghi messi in lavoro per lato, wr = righe lavorate in tutto:
    servono solo al peso, che si pesa sul campione intero, non sul pezzo misurato */
-function ng(n,fr){return{id:uid(),n:n,note:'',img:'',sm:36,sr:62,sw:10,sh:10,wt:0,wl:0,wr:0,fr:fr==='d'?'d':'s',t1:'',t2:'',cr:now(),up:now()}}
+function ng(n,fr){return{id:uid(),n:n,note:'',img:'',sm:36,sr:62,sw:10,sh:10,wt:0,wl:0,wr:0,fr:fr==='d'?'d':'s',nm:0,nr:0,rm:0,rr:0,t1:'',t2:'',cr:now(),up:now()}}
 function nproj(n){return{id:uid(),name:n||'',note:'',machine:'Silver Reed SK280',needles:200,
  yn:YN.map(()=>''),ps:[np('Davanti')],cur:0,cr:now(),up:now()}}
 function freshL(){const l={v:3,gauges:[ng('Campione 1')],gid:null,projects:[nproj('')],pid:null,
@@ -2518,7 +2531,7 @@ function fixL(j){
  if(!j||!Array.isArray(j.projects))return 0;
  j.gauges=(j.gauges||[]).filter(g=>g&&g.id);
  /* aghi per lato e righe del campione pesato: nei campioni vecchi non c'erano */
- j.gauges.forEach(g=>{g.wl=clamp(+g.wl||0,0,400);g.wr=clamp(+g.wr||0,0,2000);g.fr=FR(g);g.t1=String(g.t1==null?'':g.t1);g.t2=String(g.t2==null?'':g.t2)});
+ j.gauges.forEach(g=>{g.wl=clamp(+g.wl||0,0,400);g.wr=clamp(+g.wr||0,0,2000);g.fr=FR(g);['nm','nr','rm','rr'].forEach(k=>g[k]=clamp(Math.round(+g[k]||0),0,400));g.t1=String(g.t1==null?'':g.t1);g.t2=String(g.t2==null?'':g.t2)});
  j.projects=j.projects.map(z=>z&&z.del?z:fixProj(z)).filter(Boolean);
  if(!j.projects.filter(z=>!z.del).length)j.projects.push(nproj(''));
  if(!j.gauges.filter(z=>!z.del&&FR(z)==='s').length)j.gauges.push(ng('Campione 1'));
@@ -2778,7 +2791,7 @@ function pieceTotal(q){ /* conteggio di un pezzo qualsiasi */
 function pieceColors(q,o){
  const sv=S.cur,sa=A;S.cur=S.ps.indexOf(q);A=null;
  try{const a=prep();
-  const gp=v=>{const id=S.yg&&S.yg[v];const g2=id&&GS('s').some(z=>z.id===id)?GA(id).gpc:0;return g2||a.gg.gpc};
+  const gp=v=>{const id=S.yg&&S.yg[v];const g2=id&&GS().some(z=>z.id===id)?GA(id).gpc:0;return g2||a.gg.gpc};
   for(let r=0;r<a.H;r++){
    const set=new Set();for(let c=0;c<a.W;c++)if(a.g[r][c])set.add(a.pc[r][c]);
    const multi=set.size>1;
@@ -3495,7 +3508,7 @@ function regionList(){
 /* dentro il progetto i campioni si scelgono soltanto: si creano e si modificano nell'archivio */
 function gaugePanel(){
  const g=GA();
- $('#gl').innerHTML=GS('s').map(c=>{
+ $('#gl').innerHTML=GP().map(c=>{
   const s=(c.sm/c.sw)*10||0,r=(c.sr/c.sh)*10||0,act=c.id===gidP();
   return '<div class="gu'+(act?' on':'')+'">'+
   (c.img?'<img class="th" src="'+c.img+'" alt="">':'<span class="th"></span>')+
@@ -3544,7 +3557,7 @@ function colTable(t,g){chkPanel();
   ?'Le maglie di ogni colore, dipinte a mano o date da una scheda. Il peso viene dal campione che scegli per quel colore: fai un campione col solo quel filo, pesalo e scrivi il peso nella sua scheda. Se due colori sono lo stesso filo, scegli lo stesso campione.'
   :'Colora il disegno col pennello o metti una scheda in un’area: qui compare il filo di ogni colore.';
  if(!multi){el.innerHTML='';return}
- const fl=S.flp||0,wts=GS('s').filter(z=>z.wt>0&&z.id!==gidP());
+ const fl=S.flp||0,wts=GP().filter(z=>z.wt>0&&z.id!==gidP());
  let tot=0,tn=0;
  const rows=cols.map(v=>{const e=t.col[v],w=e.w+e.wj*fl/100;tot+=w;tn+=e.n;
   const id=S.yg&&S.yg[v]&&wts.some(z=>z.id===S.yg[v])?S.yg[v]:'';
@@ -3817,7 +3830,7 @@ function applySnap(j){
  /* e il gemello torna indietro insieme a lui */
  if(o.tw&&o.tw.p){const t=S.ps.find(z=>z!==q&&z.pid===o.tw.p);
   if(t){t.add=(o.tw.ad||[]).map(x=>toU8(x,W));t.rem=(o.tw.rm||[]).map(x=>toU8(x,W))}}
- if(o.ag&&o.ag!==gidP()&&GS('s').some(z=>z.id===o.ag)){S.gid=o.ag}
+ if(o.ag&&o.ag!==gidP()&&GS().some(z=>z.id===o.ag)){S.gid=o.ag}
  selP=-1;sel=null;A=null;PT=null;rSel=-1;bHot=-1;bDrag=-1;pDrag=-1;tDrag=-1;fh=null}
 function step(from,to,word){
  uKeep();
@@ -4884,7 +4897,7 @@ const gName=id=>{const g=GS().find(z=>z.id===id);return g?(g.n||'Senza nome'):'�
 function pgFill(){
  const sel2=$('#pgNew');if(!sel2)return;
  const cmu=p().unit==='cm',cur=gidP();
- sel2.innerHTML=GS('s').map(z=>'<option value="'+z.id+'">'+esc(z.n||'Senza nome')+' · '+cm1((z.sm/z.sw)*10||0)+' × '+cm1((z.sr/z.sh)*10||0)+'</option>').join('');
+ sel2.innerHTML=GP().map(z=>'<option value="'+z.id+'">'+esc(z.n||'Senza nome')+(FR(z)==='d'?' (doppia)':'')+' · '+cm1((z.sm/z.sw)*10||0)+' × '+cm1((z.sr/z.sh)*10||0)+'</option>').join('');
  sel2.value=cur;
  $('#pgNow').textContent='Questo progetto usa «'+gName(cur)+'». Gli altri progetti non cambiano.';
  const kp=$('#pgKeep');if(kp)kp.hidden=cmu;
@@ -4894,7 +4907,7 @@ function pgFill(){
   :'Vale per tutti i pezzi del progetto. «Tieni i centimetri» rifà aghi e righe; «tieni maglie e righe» lascia il disegno com’è e cambiano i centimetri.'}
 /* passa al campione scelto lasciando aghi e righe come sono */
 function useG(id){
- if(!GS('s').some(z=>z.id===id)||id===gidP())return;
+ if(!GS().some(z=>z.id===id)||id===gidP())return;
  pushUndo();S.gid=id;A=null;sel=null;
  msg=p().unit==='cm'
   ?'Campione «'+gName(id)+'» per questo progetto: le misure restano, maglie e righe si rifanno da sole. Gli altri progetti non cambiano.'
@@ -4903,7 +4916,7 @@ function useG(id){
 /* passa al campione scelto tenendo ferme le misure in centimetri, su tutti i pezzi del progetto */
 $('#pgGo').onclick=()=>{
  const q=p(),old=gidP(),nw=$('#pgNew').value;
- if(!GS('s').some(z=>z.id===nw)){msg='Scegli il campione a cui passare.';render();return}
+ if(!GS().some(z=>z.id===nw)){msg='Scegli il campione a cui passare.';render();return}
  if(nw===old){msg='È già il campione di questo progetto: non c’è niente da cambiare.';render();return}
  uKeep();UNDO.push('P:'+encProj(S));if(UNDO.length>40)UNDO.shift();REDO.length=0;
  const og=GS().find(z=>z.id===old),cur=S.cur;
@@ -5106,7 +5119,7 @@ function go(v){view=v;
 window.__MQ={
  get L(){return L},
  save(){saveL()}, later(){FB.later()},
- gauge(){return GA(L.gid)}, gaugeOf(id){return GA(id)}, gauges(fr){return GS(fr||'s')}, gaugeId(fr){return fr==='d'?L.gidD:L.gid},
+ gauge(){return GA(L.gid)}, gaugeOf(id){return GA(id)}, gauges(fr){return fr?GS(fr):GP()}, gaugeId(fr){return fr==='d'?L.gidD:L.gid},
  useGauge(id){const g=GS().find(z=>z.id===id);if(!g)return;if(FR(g)==='d')L.gidD=id;else L.gid=id;A=null;saveL();FB.later()},
  openGauge(id){ggId=id;go('gauge')},
  go(v){go(v)}, touch(pane,fn){installTouch(pane,fn)}, coarse(){return coarse()},
@@ -5290,14 +5303,14 @@ function homePanel(){
   ['#hmSrch','#hmGrid','#hmEmpty','#hmNewRow'].forEach(k=>{$(k).style.display=isI?'none':''});
   $('#hmIdeas').hidden=!isI;
   if(isI){$('#tabsS').hidden=true;$('#tabsD').hidden=true;ideasPanel();return}}
- const P=PRv(),G=GSv(sec),C=CRD();
+ const P=PRv(),G=GSv(),C=CRD();
  if(sec==='d'){if(folder!=='dfr'&&folder!=='gauge')folder='dfr'}else if(folder==='dfr')folder='proj';
  folderBy[sec]=folder;
  $('#secBar').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sec===sec));
  $('#tabsS').hidden=sec!=='s';$('#tabsD').hidden=sec!=='d';
  const NEWB={proj:'#hmNewP',gauge:'#hmNewG',sch:'#hmNewS',ago:'#hmNewA',dfr:'#hmNewD'};
  Object.keys(NEWB).forEach(k=>{$(NEWB[k]).style.display=k===folder?'':'none';$(NEWB[k]).classList.remove('alt')});
- $('#cP').textContent=P.length;$('#cG').textContent=GSv('s').length;$('#cG2').textContent=GSv('d').length;$('#cS').textContent=C.length;$('#cA').textContent=AGO().length;$('#cD').textContent=DFR().length;
+ $('#cP').textContent=P.length;$('#cG').textContent=GSv().length;$('#cG2').textContent=GSv().length;$('#cS').textContent=C.length;$('#cA').textContent=AGO().length;$('#cD').textContent=DFR().length;
  $('#hmGrid').style.setProperty('--cw',hsize+'px');
  $('#hmGrid').className='cards'+(hview==='list'?' list':'');
  $('#vwGrid').classList.toggle('on',hview==='grid');
@@ -5402,7 +5415,9 @@ function ggFill(){
  $('#ggPhz').hidden=!!g.img;$('#ggImgDel').hidden=!g.img;
  ['sm','sr','sw','sh','wt','wl','wr'].forEach(k=>$('#gg_'+k).value=g[k]||'');
  const dd=FR(g)==='d',def=dd?L.gidD:L.gid;
- $('#ggFr').innerHTML='Campione per: <b>'+(dd?'doppia frontura':'singola frontura')+'</b>. '+(dd?'Si sceglie solo nei lavori a doppia frontura.':'Si sceglie solo in progetti, schede e selezioni aghi.');
+ $('#gg_fr').checked=dd;$('#ggDW').hidden=!dd;$('#ggWLW').hidden=dd;
+ ['nm','nr','rm','rr'].forEach(k=>$('#gg_'+k).value=g[k]||'');
+ $('#ggFr').innerHTML=dd?'Si può usare in tutti i lavori, singola e doppia frontura. È il predefinito dei nuovi lavori a doppia frontura se lo scegli qui sotto.':'Si può usare in tutti i lavori, singola e doppia frontura.';
  $('#ggT1L').textContent=dd?'Tensione del carrello principale (prima frontura)':'Tensione del carrello (prima frontura)';
  $('#ggT2W').hidden=!dd;
  $('#gg_t1').value=g.t1||'';$('#gg_t2').value=g.t2||'';
@@ -5413,18 +5428,28 @@ function ggFill(){
 function ggOutHtml(g){
  const s2=(g.sm/g.sw)*10||0, r2=(g.sr/g.sh)*10||0;
  const cel=wCells(g), gpc=(cel?g.wt/cel:0)||0;
- const prop=(g.wl|0)>0&&(g.wr|0)>0;
+ const dd=FR(g)==='d',nd=((g.nm|0)+(g.nr|0))*2,prop=dd?nd>0&&(g.wr|0)>0:(g.wl|0)>0&&(g.wr|0)>0;
  return '<b>'+cm1(s2)+'</b> maglie e <b>'+cm1(r2)+'</b> righe ogni 10 cm'+
   (gpc
    ?'<br>Peso per maglia-riga: <b>'+cm2(gpc*1000)+'</b> mg'+
     '<br><span class="mu">'+(prop
-     ?nf((g.wl|0)*2)+' aghi \u00d7 '+nf(g.wr|0)+' righe = '+nf(cel)+' maglie-riga pesate'
+     ?nf(dd?nd:(g.wl|0)*2)+' aghi in lavoro \u00d7 '+nf(g.wr|0)+' righe = '+nf(cel)+' maglie-riga pesate'
      :'Riferito alle '+nf(g.sm||0)+' \u00d7 '+nf(g.sr||0)+' maglie-riga contate col righello: se il campione che hai pesato era più grande, scrivi aghi e righe qui sopra.')+'</span>'
    :'<br><span class="mu">Inserisci il peso del campione per stimare il filato dei progetti.</span>')}
 function ggSave(){const g=ggCur();if(g){saveG(g);ggFill();}}
 const ggHome=()=>{const g=ggCur();if(g){sec=FR(g);folder='gauge';try{localStorage.setItem('mq-sec',sec)}catch(e){}}go('home')};
 $('#ggBack').onclick=ggHome;
 ['t1','t2'].forEach(k=>$('#gg_'+k).oninput=e=>{const g=ggCur();if(g){g[k]=e.target.value;saveG(g)}});
+$('#gg_fr').onchange=e=>{const g=ggCur();if(!g)return;
+ g.fr=e.target.checked?'d':'s';
+ /* ogni tipo deve avere sempre un campione predefinito */
+ if(!GS('s').length)L.gauges.push(ng('Campione 1'));
+ if(!GS('d').length){const v=ng('Campione doppia frontura','d');v.v0=1;L.gauges.push(v)}
+ if(!GS('s').some(z=>z.id===L.gid))L.gid=GS('s')[0].id;
+ if(!GS('d').some(z=>z.id===L.gidD))L.gidD=GS('d')[0].id;
+ A=null;saveG(g);ggFill()};
+['nm','nr','rm','rr'].forEach(k=>$('#gg_'+k).oninput=e=>{const g=ggCur();if(!g)return;
+ g[k]=clamp(Math.round(parseFloat(e.target.value)||0),0,400);A=null;saveG(g);$('#ggOut').innerHTML=ggOutHtml(g)});
 $('#ggName').oninput=e=>{const g=ggCur();if(g){g.n=e.target.value;saveG(g)}};
 $('#ggNote').oninput=e=>{const g=ggCur();if(g){g.note=e.target.value;saveG(g)}};
 ['sm','sr','sw','sh','wt','wl','wr'].forEach(k=>$('#gg_'+k).oninput=e=>{
@@ -5438,20 +5463,25 @@ dbl($('#ggDel'),()=>{const g=ggCur();if(!g)return;
  if(GS(FR(g)).length<2){$('#ggOut').innerHTML='<span class="ac">È l’unico campione di questo tipo: creane un altro prima di togliere questo.</span>';return}
  g.del=1;g.up=now();if(L.gid===g.id)L.gid=GS('s')[0].id;if(L.gidD===g.id)L.gidD=GS('d')[0].id;saveL();FB.later();ggHome()});
 $('#ggImgDel').onclick=()=>{const g=ggCur();if(g){g.img='';saveG(g);ggFill()}};
-$('#ggFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- const r=new FileReader();
- r.onload=()=>{const im=new Image();
-  im.onload=()=>{
-   const s2=Math.min(1,560/Math.max(im.width,im.height));
+$('#ggFile').onchange=e=>{const inp=e.target,f=inp.files&&inp.files[0];if(!f)return;
+ /* il file si legge PRIMA di svuotare il campo: su alcuni telefoni svuotarlo prima rende il file illeggibile */
+ const done=()=>{try{inp.value=''}catch(x){}};
+ const fail=m=>{$('#ggOut').innerHTML='<span class="ac">'+m+'</span>';done()};
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{
+  try{
+   const s2=Math.min(1,560/Math.max(im.width,im.height)||1);
    const c=document.createElement('canvas');
    c.width=Math.max(1,Math.round(im.width*s2));c.height=Math.max(1,Math.round(im.height*s2));
    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-   const g=ggCur();if(!g)return;
-   try{g.img=c.toDataURL('image/jpeg',.72)}catch(x){g.img=''}
-   saveG(g);ggFill()};
-  im.onerror=()=>{$('#ggOut').innerHTML='<span class="ac">Non riesco a leggere questa immagine.</span>'};
-  im.src=r.result};
- r.readAsDataURL(f)};
+   const g=ggCur();if(!g){URL.revokeObjectURL(url);done();return}
+   g.img=c.toDataURL('image/jpeg',.72);
+   if(!g.img||g.img.length<100){g.img='';fail('Non riesco a ridurre questa foto: provane un’altra.');URL.revokeObjectURL(url);return}
+   saveG(g);ggFill();
+  }catch(x){fail('Non riesco a salvare questa foto: provane un’altra.')}
+  URL.revokeObjectURL(url);done()};
+ im.onerror=()=>{URL.revokeObjectURL(url);fail('Non riesco a leggere questa immagine (formato non supportato?). Prova con una foto JPG o PNG.')};
+ im.src=url};
 
 /* ---------- archivio condiviso (Firestore via REST) ----------
    Due raccolte: "gauges" e "projects". Ogni documento porta il contenuto come testo
